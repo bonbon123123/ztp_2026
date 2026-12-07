@@ -30,7 +30,7 @@ Odczekaj ~5 s i wgraj tabele po kolei (z katalogu `ztp_2026/`):
 
 ```bash
 cd ../..          # jesteś w ztp_2026/
-for f in sql/001.Create.Tables sql/002.History.Table.sql sql/003.Notifications.sql sql/004.Notifications.Idempotency.sql sql/005.Identity.sql sql/006.Cart.sql; do
+for f in sql/001.Create.Tables sql/002.History.Table.sql sql/003.Notifications.sql sql/004.Notifications.Idempotency.sql sql/005.Identity.sql sql/006.Cart.sql sql/007.ProcessedCommands.sql; do
   docker exec -i postgres_ztp_project1 psql -U appuser appdb < "$f"
 done
 ```
@@ -38,11 +38,11 @@ done
 Windows (PowerShell), zamiast pętli wyżej:
 
 ```powershell
-Get-Content sql\001.Create.Tables, sql\002.History.Table.sql, sql\003.Notifications.sql, sql\004.Notifications.Idempotency.sql, sql\005.Identity.sql, sql\006.Cart.sql | docker exec -i postgres_ztp_project1 psql -U appuser appdb
+Get-Content sql\001.Create.Tables, sql\002.History.Table.sql, sql\003.Notifications.sql, sql\004.Notifications.Idempotency.sql, sql\005.Identity.sql, sql\006.Cart.sql, sql\007.ProcessedCommands.sql | docker exec -i postgres_ztp_project1 psql -U appuser appdb
 ```
 
 Sprawdzenie: `docker exec postgres_ztp_project1 psql -U appuser appdb -c "\dt"` powinno pokazać
-11 tabel: cart_items, carts, categories, forbidden_names, notifications, order_items, orders, product_history,
+12 tabel: cart_items, carts, categories, forbidden_names, notifications, order_items, orders, processed_commands, product_history,
 products, user_sessions, users.
 
 ## 3. Plik .env

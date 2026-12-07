@@ -225,10 +225,11 @@ const cartItem = {
 const orderSummary = {
   id: { type: "integer", example: 1 },
   order_number: { type: "string", example: "ZAM-20261121-000001" },
-  status: { type: "string", example: "PENDING" },
+  status: { type: "string", enum: ["PENDING", "COMPLETED", "CANCELLED"], example: "PENDING" },
   items_count: { type: "integer", description: "Liczba sztuk", example: 3 },
   total_amount: { type: "number", example: 206.99 },
   created_at: { type: "string", format: "date-time" },
+  completed_at: { type: "string", format: "date-time", nullable: true, description: "Chwila zakończenia (COMPLETED)" },
 };
 
 const cartSchemas = {
@@ -288,6 +289,7 @@ const CART_ORDER = [
   "/api/v1/cart/checkout",
   "/api/v1/orders",
   "/api/v1/orders/{order_id}",
+  "/api/v1/orders/{order_id}/complete",
 ];
 
 export const cartSpec = () => {
@@ -299,7 +301,7 @@ export const cartSpec = () => {
       info: {
         title: "Cart API",
         version: "1.0",
-        description: "Koszyk, checkout i historia zamówień. Wymaga zalogowania (cookie `auth_token` z /identity-docs).",
+        description: "Koszyk, checkout, historia i zakończenie zamówień. Wymaga zalogowania (cookie `auth_token` z /identity-docs).",
       },
       tags: [{ name: "Cart" }, { name: "Orders" }],
       components: {

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import * as auth from "../../../../lib/Service/auth";
-import * as orders from "../../../../lib/Service/order";
+import * as orders from "../../../../lib/Service/orderQueryService";
 import { handleError } from "../../../../lib/errors";
 import { readAuthToken } from "../../../../lib/authCookie";
 

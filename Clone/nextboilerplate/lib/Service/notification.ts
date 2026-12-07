@@ -1,4 +1,5 @@
 import { randomBytes } from "crypto";
+import type { Queryable } from "../db";
 import { AppError } from "../errors";
 import * as repo from "../Repository/notification";
 import * as productRepo from "../Repository/product";
@@ -56,6 +57,40 @@ async function validate(body: any): Promise<NotificationInput> {
 }
 
 export const list = () => repo.findAll();
+
+/** Dane powiadomienia tworzonego przez inny moduł (np. zakończenie zamówienia), już w UTC. */
+export type SystemNotificationInput = {
+  content: string;
+  channel: string;
+  recipient: string;
+  scheduled_at: Date; // UTC
+  idempotency_key?: string;
+};
+
+/**
+ * Wejście do modułu notifications dla innych modułów (odpowiednik create_notification z instrukcji).
+ * Te same walidacje treści, kanału i odbiorcy co w API; opcjonalny klient transakcji wywołującego.
+ * Rekord powstaje jako PENDING — wysyła go worker, gdy minie scheduled_at.
+ */
+export async function createNotification(input: SystemNotificationInput, db?: Queryable) {
+  const errors: string[] = [];
+  validateContent(input.content, errors);
+  validateChannel(input.channel, errors);
+  validateRecipient(input.recipient, input.channel, errors);
+  if (errors.length) throw new AppError(422, "Błąd walidacji", errors);
+  return repo.create(
+    {
+      content: input.content.trim(),
+      channel: input.channel as NotificationInput["channel"],
+      recipient: input.recipient.trim(),
+      scheduled_at: input.scheduled_at,
+      timezone: "UTC",
+      product_id: null,
+      idempotency_key: input.idempotency_key ?? generateIdempotencyKey(),
+    },
+    db
+  );
+}
 
 export async function get(rawId: string) {
   const n = await repo.findById(parseId(rawId));

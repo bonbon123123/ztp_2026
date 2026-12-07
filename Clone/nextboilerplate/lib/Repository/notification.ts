@@ -1,10 +1,11 @@
-import { pool } from "../db";
+import { pool, type Queryable } from "../db";
 import type { Notification, NotificationInput, NotificationStatus } from "../Model/notification";
 
 const COLUMNS = `id, content, channel, recipient, scheduled_at, timezone, status, product_id, created_at, idempotency_key`;
 
-export async function create(n: NotificationInput): Promise<Notification> {
-  const { rows } = await pool.query(
+/** db — opcjonalnie klient transakcji (np. powiadomienia tworzone razem z zakończeniem zamówienia). */
+export async function create(n: NotificationInput, db: Queryable = pool): Promise<Notification> {
+  const { rows } = await db.query(
     `INSERT INTO notifications (content, channel, recipient, scheduled_at, timezone, status, product_id, idempotency_key)
      VALUES ($1, $2, $3, $4, $5, 'PENDING', $6, $7) RETURNING ${COLUMNS}`,
     [n.content, n.channel, n.recipient, n.scheduled_at, n.timezone, n.product_id, n.idempotency_key]

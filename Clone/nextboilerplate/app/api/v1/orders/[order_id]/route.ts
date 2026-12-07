@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import * as auth from "../../../../../lib/Service/auth";
-import * as orders from "../../../../../lib/Service/order";
+import * as orders from "../../../../../lib/Service/orderQueryService";
 import { handleError } from "../../../../../lib/errors";
 import { readAuthToken } from "../../../../../lib/authCookie";
 
@@ -36,7 +36,7 @@ export async function GET(req: Request, { params }: Ctx) {
   try {
     const user = await auth.getCurrentUser(readAuthToken(req));
     const { order_id } = await params;
-    return NextResponse.json(await orders.getOrder(user.id, order_id));
+    return NextResponse.json(await orders.getOrderDetails(user.id, order_id));
   } catch (e) {
     return handleError(e);
   }

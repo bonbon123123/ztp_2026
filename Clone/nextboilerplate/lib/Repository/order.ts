@@ -1,7 +1,7 @@
 import { pool, type Queryable } from "../db";
-import type { OrderItem, OrderSummary } from "../Model/cart";
+import type { OrderItem, OrderStatus, OrderSummary } from "../Model/cart";
 
-const SUMMARY = `id, order_number, status, items_count, total_amount::float AS total_amount, created_at`;
+const SUMMARY = `id, order_number, status, items_count, total_amount::float AS total_amount, created_at, completed_at`;
 
 /** Rekord zamówienia z tymczasowym numerem — właściwy numer powstaje z id (setOrderNumber). */
 export async function create(
@@ -56,4 +56,18 @@ export async function findItems(orderId: number, db: Queryable = pool): Promise<
     [orderId]
   );
   return rows;
+}
+
+/** Zamówienie użytkownika z blokadą wiersza (FOR UPDATE) — równoległe zmiany statusu czekają na siebie. */
+export async function lockForUser(orderId: number, userId: number, db: Queryable): Promise<OrderSummary | undefined> {
+  const { rows } = await db.query(`SELECT ${SUMMARY} FROM orders WHERE id = $1 AND user_id = $2 FOR UPDATE`, [orderId, userId]);
+  return rows[0];
+}
+
+/** Zmiana statusu; completed_at ustawiane przy przejściu do COMPLETED. */
+export async function updateStatus(orderId: number, status: OrderStatus, db: Queryable) {
+  await db.query(
+    `UPDATE orders SET status = $1::varchar, completed_at = CASE WHEN $1::varchar = 'COMPLETED' THEN now() ELSE completed_at END WHERE id = $2`,
+    [status, orderId]
+  );
 }
