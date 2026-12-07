@@ -34,7 +34,8 @@ import { POST as CHECKOUT } from "../app/api/v1/cart/checkout/route";
 import { GET as LIST_ORDERS } from "../app/api/v1/orders/route";
 import { GET as GET_ORDER } from "../app/api/v1/orders/[order_id]/route";
 import { POST as COMPLETE } from "../app/api/v1/orders/[order_id]/complete/route";
-import { processReadyNotifications } from "../lib/Service/notification";
+import { executeNotification } from "../lib/Service/notification";
+import { findReady } from "../lib/Repository/notification";
 import { validateStatusTransition, canTransition } from "../lib/Service/orderStateMachine";
 
 const BASE = "http://localhost/api/v1";
@@ -248,6 +249,9 @@ describe("Pełny proces: koszyk → checkout → zakończenie zamówienia", () =
     expect(conflict.status).toBe(409);
     const details = await (await GET_ORDER(request(`orders/${second.id}`, { token: first.token }), orderCtx(second.id))).json();
     expect(details.status).toBe("PENDING");
+    // odrzucona operacja nie zostawia śladów: brak wpisu w processed_commands i brak powiadomień
+    expect(await processedCount(second.id)).toBe(0);
+    expect(await notificationsFor(second.order_number)).toHaveLength(0);
   });
 
   it("cudze zamówienie: 404; bez sesji: 401", async () => {
@@ -276,7 +280,11 @@ describe("Pełny proces: koszyk → checkout → zakończenie zamówienia", () =
     await mockClient.query("UPDATE notifications SET scheduled_at = scheduled_at - interval '2 seconds' WHERE content LIKE $1", [
       `%${order.order_number}%`,
     ]);
-    await processReadyNotifications();
+    // krok workera (processReadyNotifications) ograniczony do powiadomień tego testu — żeby nie wysyłać
+    // cudzych rekordów PENDING z bazy deweloperskiej (ich SENT i tak cofnąłby ROLLBACK)
+    const ready = (await findReady()).filter((n) => n.content.includes(order.order_number));
+    expect(ready).toHaveLength(2);
+    for (const n of ready) await executeNotification(n.id);
 
     const notifications = await notificationsFor(order.order_number);
     expect(notifications.map((n: { status: string }) => n.status)).toEqual(["SENT", "SENT"]);
