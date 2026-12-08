@@ -35,7 +35,7 @@ Sprawozdanie (wszystkie etapy w jednym pliku): `sprawozdanie_3/piotr_stach_3_spr
 - Web: `app/api/v1/cart/route.ts` (GET), `cart/items/route.ts` (POST), `cart/items/[item_id]/route.ts` (PATCH, DELETE), `cart/checkout/route.ts` (POST) — wszystkie wymagają logowania (401 bez cookie)
 - Tabele `carts`, `cart_items`, `orders`, `order_items`: `sql/006.Cart.sql`
 - Dokumentacja: `app/cart-docs/page.tsx`, `app/api/docs/cart/route.ts`, `cartSpec` w `lib/swagger.ts`
-- Zrzuty: `33-00` (/cart-docs z complete; w sprawozdaniu zamiast `32-01`), `32-06`
+- Zrzuty: `33-00` (/cart-docs z complete; w sprawozdaniu zamiast `32-01`), `32-02`, `32-05`, `32-06`
 
 ### 5) Walidacja ilości i stanu magazynu — 1 pkt
 - `lib/Service/cartValidators.ts` (`validateQuantity`, `validateStock`)
