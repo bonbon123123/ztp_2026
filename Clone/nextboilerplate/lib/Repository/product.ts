@@ -58,3 +58,8 @@ export async function lockForUpdate(ids: number[], db: Queryable) {
 export async function decreaseQuantity(id: number, amount: number, db: Queryable) {
   await db.query(`UPDATE products SET quantity = quantity - $1 WHERE id = $2`, [amount, id]);
 }
+
+/** Zwrot sztuk na magazyn (anulowanie zamówienia). */
+export async function increaseQuantity(id: number, amount: number, db: Queryable) {
+  await db.query(`UPDATE products SET quantity = quantity + $1 WHERE id = $2`, [amount, id]);
+}

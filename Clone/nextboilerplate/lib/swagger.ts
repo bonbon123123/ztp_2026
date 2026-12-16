@@ -279,6 +279,17 @@ const cartSchemas = {
       items: { type: "array", items: { $ref: "#/components/schemas/OrderItem" } },
     },
   },
+  DashboardSummary: {
+    type: "object",
+    properties: {
+      total_orders: { type: "integer", example: 4 },
+      pending_orders: { type: "integer", example: 1 },
+      completed_orders: { type: "integer", example: 2 },
+      cancelled_orders: { type: "integer", example: 1 },
+      last_order: { allOf: [{ $ref: "#/components/schemas/OrderSummary" }], nullable: true },
+      recent_orders: { type: "array", description: "Najwyżej 5, od najnowszego", items: { $ref: "#/components/schemas/OrderSummary" } },
+    },
+  },
 };
 
 // kolejność w Swaggerze wg przepływu: koszyk → checkout → historia
@@ -290,6 +301,8 @@ const CART_ORDER = [
   "/api/v1/orders",
   "/api/v1/orders/{order_id}",
   "/api/v1/orders/{order_id}/complete",
+  "/api/v1/orders/{order_id}/cancel",
+  "/api/v1/orders/dashboard/summary",
 ];
 
 export const cartSpec = () => {
@@ -301,7 +314,7 @@ export const cartSpec = () => {
       info: {
         title: "Cart API",
         version: "1.0",
-        description: "Koszyk, checkout, historia i zakończenie zamówień. Wymaga zalogowania (cookie `auth_token` z /identity-docs).",
+        description: "Koszyk, checkout, historia, zakończenie i anulowanie zamówień, podsumowanie pod dashboard. Wymaga zalogowania (cookie `auth_token` z /identity-docs).",
       },
       tags: [{ name: "Cart" }, { name: "Orders" }],
       components: {
