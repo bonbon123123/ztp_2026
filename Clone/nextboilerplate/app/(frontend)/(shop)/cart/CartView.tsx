@@ -69,9 +69,9 @@ export default function CartView() {
           <table className="w-full border-collapse border-[1.5px] border-ink bg-white">
             <thead>
               <tr className="border-b-[1.5px] border-ink text-left text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-soft">
-                <th className="px-4 py-2.5 font-semibold">Produkt</th>
+                <th className="w-[45%] px-4 py-2.5 font-semibold">Produkt</th>
                 <th className="px-4 py-2.5 text-right font-semibold">Cena za szt.</th>
-                <th className="px-4 py-2.5 font-semibold">Ilość</th>
+                <th className="px-4 py-2.5 text-center font-semibold">Ilość</th>
                 <th className="px-4 py-2.5 text-right font-semibold">Wartość</th>
                 <th className="w-px px-4 py-2.5">
                   <span className="sr-only">Akcje</span>
@@ -163,7 +163,7 @@ function CartRow({
       </td>
       <td className="px-4 py-3 text-right">{formatPrice(item.unit_price)}</td>
       <td className="px-4 py-3">
-        <div className="flex items-center">
+        <div className="flex items-center justify-center">
           <button
             type="button"
             className={stepBtn}

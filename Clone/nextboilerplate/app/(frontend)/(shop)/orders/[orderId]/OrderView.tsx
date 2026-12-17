@@ -189,7 +189,7 @@ export default function OrderView() {
         <table className="w-full border-collapse border-[1.5px] border-ink bg-white">
           <thead>
             <tr className="border-b-[1.5px] border-ink text-left text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-soft">
-              <th className="px-4 py-2.5 font-semibold">Produkt</th>
+              <th className="w-[45%] px-4 py-2.5 font-semibold">Produkt</th>
               <th className="px-4 py-2.5 text-right font-semibold">Ilość</th>
               <th className="px-4 py-2.5 text-right font-semibold">Cena za szt.</th>
               <th className="px-4 py-2.5 text-right font-semibold">Wartość</th>
