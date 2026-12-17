@@ -43,5 +43,5 @@ export function useCurrentUser() {
     setAttempt((n) => n + 1);
   }, []);
 
-  return { user, error, loading: !user && !error, retry };
+  return { user, error, retry };
 }

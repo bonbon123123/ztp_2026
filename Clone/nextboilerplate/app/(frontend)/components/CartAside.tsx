@@ -2,17 +2,23 @@
 import Link from "next/link";
 import { PriceTag } from "./PriceTag";
 import { formatPrice } from "../lib/money";
+import { ErrorState } from "./States";
 import type { Cart } from "../lib/types";
 
 /** Podgląd koszyka obok półki: pozycje, suma jako cenówka i przejście do koszyka. */
-export function CartAside({ cart }: { cart: Cart | null }) {
+export function CartAside({ cart, error, onRetry }: { cart: Cart | null; error: string | null; onRetry: () => void }) {
   return (
     <aside aria-label="Koszyk" className="sticky top-6 self-start border-[1.5px] border-ink bg-white">
       <h2 className="border-b-[1.5px] border-ink px-4 py-2.5 font-display text-2xl font-bold uppercase tracking-[0.03em]">
         Koszyk
       </h2>
+      {error && (
+        <div className="p-4">
+          <ErrorState message={`Nie udało się wczytać koszyka. ${error}`} onRetry={onRetry} />
+        </div>
+      )}
       {!cart ? (
-        <p className="px-4 py-4 text-ink-soft">Wczytywanie koszyka…</p>
+        !error && <p className="px-4 py-4 text-ink-soft">Wczytywanie koszyka…</p>
       ) : cart.items.length === 0 ? (
         <p className="px-4 py-4 text-ink-soft">Koszyk jest pusty. Dodaj coś z półki.</p>
       ) : (

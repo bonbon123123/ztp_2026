@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { apiGet, apiPatch, apiPost, errorText } from "../../lib/apiClient";
 import { parsePrice } from "../../lib/money";
-import type { Cart, Product } from "../../lib/types";
+import type { Product } from "../../lib/types";
 import { useShop } from "../../components/ShopProvider";
 import { ProductTag } from "../../components/ProductTag";
 import { CartAside } from "../../components/CartAside";
@@ -14,7 +14,7 @@ const ALL = "";
 type Message = { kind: "ok" | "error"; text: string };
 
 export default function ProductsView() {
-  const { cart, setCart } = useShop();
+  const { cart, cartError, cartBusy, refreshCart, mutateCart } = useShop();
   const [products, setProducts] = useState<Product[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
@@ -25,7 +25,7 @@ export default function ProductsView() {
   const [priceTo, setPriceTo] = useState("");
   const [onlyAvailable, setOnlyAvailable] = useState(false);
 
-  const [busyId, setBusyId] = useState<number | null>(null);
+  const [pendingId, setPendingId] = useState<number | null>(null);
   const [messages, setMessages] = useState<Record<number, Message>>({});
 
   useEffect(() => {
@@ -87,20 +87,24 @@ export default function ProductsView() {
   );
 
   async function add(product: Product, quantity: number) {
-    setBusyId(product.id);
+    if (cartBusy || !cart) return;
+    // Zmiany koszyka idą po kolei (mutateCart), a po każdej przychodzi świeży GET /cart,
+    // więc "existing" jest liczone z aktualnego koszyka, nie z nieaktualnej kopii.
+    const existing = inCartOf(product.id);
+    setPendingId(product.id);
     setMessages(({ [product.id]: _old, ...rest }) => rest);
     try {
-      const existing = inCartOf(product.id);
-      // Produkt już w koszyku: backend przyjmuje go tylko raz, więc zwiększamy ilość pozycji.
-      const next = existing
-        ? await apiPatch<Cart>(`/cart/items/${existing.item_id}`, { quantity: existing.quantity + quantity })
-        : await apiPost<Cart>("/cart/items", { product_id: product.id, quantity });
-      setCart(next);
-      setMessages((m) => ({ ...m, [product.id]: { kind: "ok", text: `Dodano ${quantity} szt. do koszyka.` } }));
+      const ran = await mutateCart(() =>
+        // Produkt już w koszyku: backend przyjmuje go tylko raz, więc zwiększamy ilość pozycji.
+        existing
+          ? apiPatch(`/cart/items/${existing.item_id}`, { quantity: existing.quantity + quantity })
+          : apiPost("/cart/items", { product_id: product.id, quantity })
+      );
+      if (ran) setMessages((m) => ({ ...m, [product.id]: { kind: "ok", text: `Dodano ${quantity} szt. do koszyka.` } }));
     } catch (e) {
       setMessages((m) => ({ ...m, [product.id]: { kind: "error", text: errorText(e) } }));
     } finally {
-      setBusyId(null);
+      setPendingId(null);
       setReload((n) => n + 1); // aktualny stan magazynu po każdej operacji
     }
   }
@@ -221,7 +225,9 @@ export default function ProductsView() {
                       key={p.id}
                       product={p}
                       inCart={inCartOf(p.id)?.quantity ?? 0}
-                      busy={busyId === p.id}
+                      busy={pendingId === p.id}
+                      locked={cartBusy}
+                      cartUnavailable={!cart}
                       message={messages[p.id] ?? null}
                       onAdd={(q) => add(p, q)}
                     />
@@ -237,7 +243,7 @@ export default function ProductsView() {
         )}
       </section>
 
-      <CartAside cart={cart} />
+      <CartAside cart={cart} error={cartError} onRetry={refreshCart} />
     </div>
   );
 }

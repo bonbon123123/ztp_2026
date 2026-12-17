@@ -10,6 +10,21 @@ export class ApiError extends Error {
   }
 }
 
+let redirecting = false;
+
+/**
+ * Sesja wygasła w trakcie pracy (401 z dowolnego endpointu poza /auth/*): jedno wspólne przejście
+ * na /login z powrotem na bieżący adres. Endpointy /auth/* (logowanie, /me) obsługują 401 same.
+ */
+function redirectToLogin() {
+  if (redirecting || typeof window === "undefined") return;
+  redirecting = true;
+  const { pathname, search } = window.location;
+  // Pełne przeładowanie celowo: znika cały stan aplikacji z poprzedniej sesji.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  window.location.assign(`/login?next=${encodeURIComponent(pathname + search)}&expired=1`);
+}
+
 export async function apiRequest<T = unknown>(path: string, options: RequestInit = {}): Promise<T> {
   let response: Response;
   try {
@@ -23,6 +38,7 @@ export async function apiRequest<T = unknown>(path: string, options: RequestInit
   }
 
   if (!response.ok) {
+    if (response.status === 401 && !path.startsWith("/auth/")) redirectToLogin();
     const body = await response.json().catch(() => null);
     const details = Array.isArray(body?.details) ? body.details : [];
     throw new ApiError(response.status, body?.error || `Błąd żądania (HTTP ${response.status})`, details);
@@ -33,6 +49,7 @@ export async function apiRequest<T = unknown>(path: string, options: RequestInit
 
 export const apiGet = <T>(path: string) => apiRequest<T>(path, { method: "GET" });
 
+// headers: nagłówek Idempotency-Key przy kończeniu zamówienia (etap 4.2).
 export const apiPost = <T>(path: string, data?: unknown, headers?: HeadersInit) =>
   apiRequest<T>(path, { method: "POST", body: data === undefined ? undefined : JSON.stringify(data), headers });
 

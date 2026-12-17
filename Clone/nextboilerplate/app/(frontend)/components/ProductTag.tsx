@@ -8,23 +8,31 @@ const LOW_STOCK = 3;
 type Props = {
   product: Product;
   inCart: number;
+  /** Ta cenówka właśnie dodaje do koszyka. */
   busy: boolean;
+  /** Trwa inna zmiana koszyka: przycisk zostaje w fokusie, ale nic nie wysyła. */
+  locked: boolean;
+  /** Koszyk się nie wczytał: nie wiemy, ile sztuk już jest, więc nie dodajemy. */
+  cartUnavailable: boolean;
   message: { kind: "ok" | "error"; text: string } | null;
   onAdd: (quantity: number) => void;
 };
 
 /** Cenówka produktu: cena, drobny druk (cena za szt., kategoria, stan) i dodawanie do koszyka. */
-export function ProductTag({ product, inCart, busy, message, onAdd }: Props) {
+export function ProductTag({ product, inCart, busy, locked, cartUnavailable, message, onAdd }: Props) {
   const [raw, setRaw] = useState("1");
   const [localError, setLocalError] = useState<string | null>(null);
 
   const outOfStock = product.quantity <= 0;
   const addable = Math.max(0, product.quantity - inCart);
+  const blocked = outOfStock || addable === 0 || cartUnavailable; // stany trwałe: prawdziwe disabled
+  const waiting = busy || locked;
   const inputId = `qty-${product.id}`;
   const errorId = `qty-err-${product.id}`;
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (locked || busy || blocked) return;
     const qty = Number(raw);
     if (!Number.isInteger(qty) || qty < 1) {
       setLocalError("Podaj liczbę sztuk: co najmniej 1.");
@@ -80,7 +88,7 @@ export function ProductTag({ product, inCart, busy, message, onAdd }: Props) {
           min={1}
           max={addable || undefined}
           value={raw}
-          disabled={outOfStock || addable === 0 || busy}
+          disabled={blocked}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           onChange={(e) => {
@@ -93,10 +101,19 @@ export function ProductTag({ product, inCart, busy, message, onAdd }: Props) {
         />
         <button
           type="submit"
-          disabled={outOfStock || addable === 0 || busy}
-          className="h-[34px] flex-1 bg-ink px-2 font-display text-[15px] font-bold uppercase tracking-[0.06em] text-tag transition-colors hover:bg-[#333] disabled:cursor-not-allowed disabled:bg-[#d3d0c8] disabled:text-ink-soft"
+          disabled={blocked}
+          aria-disabled={waiting || undefined}
+          className="h-[34px] flex-1 bg-ink px-2 font-display text-[15px] font-bold uppercase tracking-[0.06em] text-tag transition-colors hover:bg-[#333] disabled:cursor-not-allowed disabled:bg-[#d3d0c8] disabled:text-ink-soft aria-disabled:cursor-wait aria-disabled:opacity-70"
         >
-          {outOfStock ? "Niedostępny" : addable === 0 ? "Maks. w koszyku" : busy ? "Dodawanie…" : "Do koszyka"}
+          {outOfStock
+            ? "Niedostępny"
+            : cartUnavailable
+              ? "Brak koszyka"
+              : addable === 0
+                ? "Maks. w koszyku"
+                : busy
+                  ? "Dodawanie…"
+                  : "Do koszyka"}
         </button>
         {error && (
           <p id={errorId} role="alert" className="basis-full bg-alert px-1.5 py-0.5 text-[12px] font-semibold leading-snug text-white">

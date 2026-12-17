@@ -1,57 +1,43 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { apiDelete, apiGet, apiPatch, errorText } from "../../lib/apiClient";
+import { apiDelete, apiPatch, errorText } from "../../lib/apiClient";
 import { formatPrice } from "../../lib/money";
-import type { Cart, CartItem } from "../../lib/types";
+import type { CartItem } from "../../lib/types";
 import { useShop } from "../../components/ShopProvider";
 import { Icon } from "../../components/Icon";
 import { PriceTag } from "../../components/PriceTag";
 import { EmptyState, ErrorState, LoadingState } from "../../components/States";
 
 export default function CartView() {
-  const { setCart: setSharedCart } = useShop();
-  const [cart, setCart] = useState<Cart | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const { cart, cartError: loadError, cartBusy, refreshCart, revalidateCart, mutateCart } = useShop();
   const [actionError, setActionError] = useState<string | null>(null);
-  const [busyItem, setBusyItem] = useState<number | null>(null);
-  const [reload, setReload] = useState(0);
+  const [pendingItem, setPendingItem] = useState<number | null>(null);
 
-  // Zawsze świeży koszyk z serwera: przy wejściu, po ponowieniu i po każdej operacji.
+  // Świeży koszyk przy każdym wejściu do widoku z innej strony. Przy pierwszym wczytaniu strony
+  // GET /cart wysyła już ShopProvider, więc drugi identyczny nie jest potrzebny.
   useEffect(() => {
-    let alive = true;
-    apiGet<Cart>("/cart")
-      .then((c) => {
-        if (!alive) return;
-        setCart(c);
-        setSharedCart(c);
-        setLoadError(null);
-      })
-      .catch((e) => alive && setLoadError(errorText(e)));
-    return () => {
-      alive = false;
-    };
-  }, [reload, setSharedCart]);
+    revalidateCart();
+  }, [revalidateCart]);
 
-  async function run(itemId: number, op: () => Promise<Cart>) {
-    setBusyItem(itemId);
+  // Po każdej operacji mutateCart pobiera koszyk od nowa (GET /cart), także po błędzie.
+  async function run(itemId: number, op: () => Promise<unknown>) {
+    if (cartBusy) return;
+    setPendingItem(itemId);
     setActionError(null);
     try {
-      const next = await op();
-      setCart(next);
-      setSharedCart(next);
+      await mutateCart(op);
     } catch (e) {
       setActionError(errorText(e));
     } finally {
-      setBusyItem(null);
-      setReload((n) => n + 1);
+      setPendingItem(null);
     }
   }
 
   const changeQuantity = (item: CartItem, quantity: number) =>
-    run(item.item_id, () => apiPatch<Cart>(`/cart/items/${item.item_id}`, { quantity }));
+    run(item.item_id, () => apiPatch(`/cart/items/${item.item_id}`, { quantity }));
 
-  const remove = (item: CartItem) => run(item.item_id, () => apiDelete<Cart>(`/cart/items/${item.item_id}`));
+  const remove = (item: CartItem) => run(item.item_id, () => apiDelete(`/cart/items/${item.item_id}`));
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_360px] gap-8">
@@ -67,7 +53,7 @@ export default function CartView() {
         )}
 
         {loadError && !cart ? (
-          <ErrorState message={loadError} onRetry={() => setReload((n) => n + 1)} />
+          <ErrorState message={loadError} onRetry={refreshCart} />
         ) : !cart ? (
           <LoadingState label="Wczytywanie koszyka…" />
         ) : cart.items.length === 0 ? (
@@ -96,7 +82,8 @@ export default function CartView() {
                 <CartRow
                   key={item.item_id}
                   item={item}
-                  busy={busyItem === item.item_id}
+                  busy={pendingItem === item.item_id}
+                  locked={cartBusy}
                   onQuantity={(q) => changeQuantity(item, q)}
                   onRemove={() => remove(item)}
                 />
@@ -137,27 +124,34 @@ export default function CartView() {
 function CartRow({
   item,
   busy,
+  locked,
   onQuantity,
   onRemove,
 }: {
   item: CartItem;
+  /** Ten wiersz właśnie się zmienia. */
   busy: boolean;
+  /** Trwa jakakolwiek zmiana koszyka: kontrolki zostają w fokusie (aria-disabled), ale nic nie wysyłają. */
+  locked: boolean;
   onQuantity: (q: number) => void;
   onRemove: () => void;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
   const value = draft ?? String(item.quantity);
   const inputId = `cart-qty-${item.item_id}`;
+  const canDecrease = item.quantity > 1;
+  const canIncrease = item.quantity < item.available_quantity;
 
   function commit() {
-    if (draft === null) return;
+    if (draft === null || locked) return;
     const q = Number(draft);
     setDraft(null);
     if (Number.isInteger(q) && q >= 1 && q !== item.quantity) onQuantity(q);
   }
 
+  // aria-disabled zamiast disabled: przycisk z fokusem nie gubi go, gdy na chwilę przestaje działać.
   const stepBtn =
-    "flex h-[34px] w-[34px] items-center justify-center border-[1.5px] border-ink bg-white hover:bg-tag disabled:cursor-not-allowed disabled:border-rail-dark disabled:text-mute disabled:hover:bg-white";
+    "flex h-[34px] w-[34px] items-center justify-center border-[1.5px] border-ink bg-white hover:bg-tag aria-disabled:cursor-not-allowed aria-disabled:border-rail-dark aria-disabled:text-mute aria-disabled:hover:bg-white";
 
   return (
     <tr className={`border-b border-[#ddd] last:border-b-0 ${busy ? "opacity-60" : ""}`} aria-busy={busy || undefined}>
@@ -171,8 +165,8 @@ function CartRow({
           <button
             type="button"
             className={stepBtn}
-            onClick={() => onQuantity(item.quantity - 1)}
-            disabled={busy || item.quantity <= 1}
+            onClick={() => !locked && canDecrease && onQuantity(item.quantity - 1)}
+            aria-disabled={locked || !canDecrease || undefined}
             aria-label={`Zmniejsz ilość: ${item.product_name}`}
           >
             <Icon name="minus" />
@@ -186,7 +180,7 @@ function CartRow({
             inputMode="numeric"
             min={1}
             value={value}
-            disabled={busy}
+            aria-disabled={locked || undefined}
             onChange={(e) => setDraft(e.target.value)}
             onBlur={commit}
             onKeyDown={(e) => e.key === "Enter" && commit()}
@@ -195,8 +189,8 @@ function CartRow({
           <button
             type="button"
             className={stepBtn}
-            onClick={() => onQuantity(item.quantity + 1)}
-            disabled={busy || item.quantity >= item.available_quantity}
+            onClick={() => !locked && canIncrease && onQuantity(item.quantity + 1)}
+            aria-disabled={locked || !canIncrease || undefined}
             aria-label={`Zwiększ ilość: ${item.product_name}`}
           >
             <Icon name="plus" />
@@ -207,9 +201,9 @@ function CartRow({
       <td className="px-4 py-3">
         <button
           type="button"
-          onClick={onRemove}
-          disabled={busy}
-          className="flex items-center gap-1.5 font-semibold hover:text-alert disabled:opacity-60"
+          onClick={() => !locked && onRemove()}
+          aria-disabled={locked || undefined}
+          className="flex items-center gap-1.5 font-semibold hover:text-alert aria-disabled:cursor-wait aria-disabled:opacity-60"
         >
           <Icon name="remove" size={14} />
           Usuń

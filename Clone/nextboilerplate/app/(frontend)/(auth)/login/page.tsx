@@ -4,11 +4,22 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { apiPost, errorText } from "../../lib/apiClient";
 import { ErrorState } from "../../components/States";
+import { useRedirectIfLoggedIn } from "../../lib/useRedirectIfLoggedIn";
 import { Field, FormPanel, SubmitButton } from "../../components/FormBits";
 
-/** Bezpieczny powrót po zalogowaniu: tylko ścieżki wewnątrz aplikacji. */
+/**
+ * Bezpieczny powrót po zalogowaniu: adres rozwiązany względem naszej domeny musi mieć to samo
+ * źródło (origin), inaczej /dashboard. Chroni przed "//evil.com", "/%5Cevil.com", "/%09/evil.com" itp.
+ */
 function safeNext(raw: string | null) {
-  return raw && raw.startsWith("/") && !raw.startsWith("//") ? raw : "/dashboard";
+  if (!raw || typeof window === "undefined") return "/dashboard";
+  try {
+    const url = new URL(raw, window.location.origin);
+    if (url.origin !== window.location.origin) return "/dashboard";
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return "/dashboard";
+  }
 }
 
 function LoginForm() {
@@ -18,6 +29,7 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  useRedirectIfLoggedIn(safeNext(params.get("next")));
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

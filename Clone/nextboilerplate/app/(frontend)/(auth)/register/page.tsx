@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiPost, errorText } from "../../lib/apiClient";
 import { ErrorState } from "../../components/States";
+import { useRedirectIfLoggedIn } from "../../lib/useRedirectIfLoggedIn";
 import { Field, FormPanel, SubmitButton } from "../../components/FormBits";
 
 const EMPTY = { first_name: "", last_name: "", email: "", password: "", confirm_password: "" };
@@ -13,6 +14,7 @@ export default function RegisterPage() {
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  useRedirectIfLoggedIn("/dashboard");
 
   const set = (key: keyof typeof EMPTY) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
