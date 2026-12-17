@@ -83,7 +83,11 @@ W terminalu powinno pojawić się `[WORKER] Uruchomiono worker. Interwał: 5 s`.
 
 | Co | Adres |
 |---|---|
-| Strona główna (formularze, lista powiadomień) | http://localhost:3000 |
+| Sklep (frontend lab 4; `/` przekierowuje na dashboard albo logowanie) | http://localhost:3000 |
+| Logowanie / rejestracja | http://localhost:3000/login, http://localhost:3000/register |
+| Produkty z filtrami, koszyk | http://localhost:3000/products, http://localhost:3000/cart |
+| Zamówienia, dashboard | http://localhost:3000/orders, http://localhost:3000/dashboard |
+| Stary panel deweloperski (formularze, lista powiadomień) | http://localhost:3000/dev |
 | Swagger — produkty | http://localhost:3000/product-docs |
 | Swagger — powiadomienia | http://localhost:3000/notifications-docs |
 | Swagger — identity (rejestracja, logowanie, sesja) | http://localhost:3000/identity-docs |
@@ -103,7 +107,7 @@ Przy działającej bazie, MailHogu i ntfy (kroki 2 i 4):
 npm test
 ```
 
-Powinno przejść 37/37. Testy nie zmieniają bazy (transakcja + rollback), ale dokładają
+Powinno przejść 54/54. Testy nie zmieniają bazy (transakcja + rollback), ale dokładają
 wiadomości testowe w MailHogu i ntfy.
 
 ## 7. Przykładowe dane dla Prometheusa
