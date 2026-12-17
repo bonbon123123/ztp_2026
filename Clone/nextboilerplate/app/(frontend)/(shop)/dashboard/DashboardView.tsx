@@ -56,7 +56,7 @@ export default function DashboardView() {
   }
 
   const counters = (
-    <dl className="mb-8 grid grid-cols-4 border-[1.5px] border-ink bg-white">
+    <dl aria-label="Liczba zamówień według statusu" className="mb-8 grid grid-cols-4 border-[1.5px] border-ink bg-white">
       <Counter label="Wszystkie zamówienia" value={summary.total_orders} />
       <Counter label="W realizacji" value={summary.pending_orders} />
       <Counter label="Zrealizowane" value={summary.completed_orders} />
@@ -84,19 +84,21 @@ export default function DashboardView() {
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_360px] gap-8">
-      <section aria-labelledby="recent-title">
+      <div>
         {heading}
         {counters}
-        <div className="mb-2.5 flex items-baseline justify-between">
-          <h2 id="recent-title" className="font-display text-2xl font-bold uppercase tracking-[0.03em]">
-            Ostatnie zamówienia
-          </h2>
-          <Link href="/orders" className="font-semibold underline underline-offset-[3px] hover:no-underline">
-            Wszystkie zamówienia
-          </Link>
-        </div>
-        <RecentOrders orders={summary.recent_orders} />
-      </section>
+        <section aria-labelledby="recent-title">
+          <div className="mb-2.5 flex items-baseline justify-between">
+            <h2 id="recent-title" className="font-display text-2xl font-bold uppercase tracking-[0.03em]">
+              Ostatnie zamówienia
+            </h2>
+            <Link href="/orders" className="font-semibold underline underline-offset-[3px] hover:no-underline">
+              Wszystkie zamówienia
+            </Link>
+          </div>
+          <RecentOrders orders={summary.recent_orders} />
+        </section>
+      </div>
 
       {summary.last_order && <LastOrder order={summary.last_order} />}
     </div>

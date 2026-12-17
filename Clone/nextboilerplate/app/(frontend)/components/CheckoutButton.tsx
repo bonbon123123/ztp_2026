@@ -24,19 +24,23 @@ export function CheckoutButton() {
     if (locked || empty) return;
     setPlacing(true);
     setError(null);
-    let order: Order | null = null;
     try {
-      await mutateCart(async () => {
-        order = await apiPost<Order>("/cart/checkout");
+      let placed: Order | null = null;
+      const started = await mutateCart(async () => {
+        placed = await apiPost<Order>("/cart/checkout");
+        return placed;
       });
+      const order = placed as Order | null;
+      if (!started) {
+        setError("Koszyk jeszcze się zapisuje. Spróbuj ponownie za chwilę.");
+      } else if (order) {
+        router.push(`/orders/${order.id}?nowe=1`);
+        return; // przycisk zostaje w stanie "Składanie…" do przejścia na stronę zamówienia
+      }
     } catch (e) {
       setError(errorText(e));
     }
-    if (order) {
-      router.push(`/orders/${(order as Order).id}?nowe=1`);
-    } else {
-      setPlacing(false);
-    }
+    setPlacing(false);
   }
 
   return (

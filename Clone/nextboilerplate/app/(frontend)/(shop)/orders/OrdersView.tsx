@@ -67,6 +67,7 @@ export default function OrdersView() {
               <tr key={o.id} className="border-b border-[#ddd] last:border-b-0 hover:bg-rail/60">
                 <td className="px-4 py-3">
                   <Link href={`/orders/${o.id}`} className="font-semibold underline-offset-[3px] hover:underline">
+                    <span className="sr-only">Zamówienie </span>
                     {o.order_number}
                   </Link>
                 </td>
@@ -77,11 +78,14 @@ export default function OrdersView() {
                 <td className="px-4 py-3 text-right">{formatPieces(o.items_count)}</td>
                 <td className="px-4 py-3 text-right font-semibold">{formatPrice(o.total_amount)}</td>
                 <td className="px-4 py-3">
+                  {/* Jedno miejsce fokusu na wiersz (numer); ten link tylko dla myszy. */}
                   <Link
                     href={`/orders/${o.id}`}
+                    tabIndex={-1}
+                    aria-hidden="true"
                     className="whitespace-nowrap font-semibold underline underline-offset-[3px] hover:no-underline"
                   >
-                    Szczegóły<span className="sr-only"> zamówienia {o.order_number}</span>
+                    Szczegóły
                   </Link>
                 </td>
               </tr>

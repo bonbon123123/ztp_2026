@@ -8,7 +8,11 @@ export const STATUS_LABEL: Record<OrderStatus, string> = {
   CANCELLED: "Anulowane",
 };
 
-const DATE = new Intl.DateTimeFormat("pl-PL", { dateStyle: "short", timeStyle: "short" });
+const DATE = new Intl.DateTimeFormat("pl-PL", {
+  dateStyle: "short",
+  timeStyle: "short",
+  timeZone: "Europe/Warsaw",
+});
 
 export const formatDate = (iso: string) => DATE.format(new Date(iso));
 
