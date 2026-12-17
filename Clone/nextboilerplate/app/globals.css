@@ -24,3 +24,56 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* ---- Sklep ZTP (app/(frontend)): cenówka na półce ---- */
+@theme {
+  --color-tag: #ffe14d;
+  --color-tag-edge: #cfb82f;
+  --color-rail: #eceae4;
+  --color-rail-edge: #cfccc3;
+  --color-rail-dark: #bbb8ae;
+  --color-ink: #111111;
+  --color-ink-soft: #4a4a46;
+  --color-mute: #8a877c;
+  --color-off: #e4e2dc;
+  --color-alert: #e0312b;
+  --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+  --font-body: var(--font-barlow), "Helvetica Neue", Arial, sans-serif;
+}
+
+/* bez tła tutaj: niezalegowana reguła przykryłaby klasy bg-* z Tailwinda (warstwa utilities) */
+.shop {
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  color-scheme: light;
+  caret-color: var(--color-ink);
+  scrollbar-color: var(--color-rail-dark) var(--color-rail);
+}
+.shop ::selection {
+  background: var(--color-tag);
+  color: var(--color-ink);
+}
+.shop :focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+.shop .on-dark :focus-visible {
+  outline-color: var(--color-tag);
+}
+.shop a {
+  text-underline-offset: 3px;
+}
+.shop input[type="number"]::-webkit-inner-spin-button,
+.shop input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.shop input[type="number"] {
+  -moz-appearance: textfield;
+}
+.shop input[type="checkbox"] {
+  accent-color: var(--color-ink);
+}

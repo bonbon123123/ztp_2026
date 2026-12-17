@@ -1,4 +1,4 @@
-import SwaggerDocs from "../components/SwaggerDocs";
+import SwaggerDocs from "../(frontend)/components/dev/SwaggerDocs";
 
 export const metadata = { title: "Products API" };
 

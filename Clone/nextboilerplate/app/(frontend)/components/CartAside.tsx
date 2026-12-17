@@ -1,0 +1,46 @@
+"use client";
+import Link from "next/link";
+import { PriceTag } from "./PriceTag";
+import { formatPrice } from "../lib/money";
+import type { Cart } from "../lib/types";
+
+/** Podgląd koszyka obok półki: pozycje, suma jako cenówka i przejście do koszyka. */
+export function CartAside({ cart }: { cart: Cart | null }) {
+  return (
+    <aside aria-label="Koszyk" className="sticky top-6 self-start border-[1.5px] border-ink bg-white">
+      <h2 className="border-b-[1.5px] border-ink px-4 py-2.5 font-display text-2xl font-bold uppercase tracking-[0.03em]">
+        Koszyk
+      </h2>
+      {!cart ? (
+        <p className="px-4 py-4 text-ink-soft">Wczytywanie koszyka…</p>
+      ) : cart.items.length === 0 ? (
+        <p className="px-4 py-4 text-ink-soft">Koszyk jest pusty. Dodaj coś z półki.</p>
+      ) : (
+        <ul>
+          {cart.items.map((i) => (
+            <li key={i.item_id} className="flex justify-between gap-3 border-b border-[#ddd] px-4 py-3">
+              <span className="font-semibold">
+                {i.product_name} <span className="font-normal text-ink-soft">×{i.quantity}</span>
+              </span>
+              <span className="shrink-0 font-semibold">{formatPrice(i.line_total)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {cart && cart.items.length > 0 && (
+        <div className="m-4 flex items-end justify-between bg-tag px-4 pb-3 pt-2.5">
+          <span className="text-[13px] font-semibold uppercase tracking-[0.08em]">Suma</span>
+          <PriceTag value={cart.total_amount} size="md" />
+        </div>
+      )}
+      <div className="px-4 pb-4 pt-1">
+        <Link
+          href="/cart"
+          className="block bg-ink py-3 text-center font-display text-lg font-bold uppercase tracking-[0.06em] text-tag hover:bg-[#333]"
+        >
+          Przejdź do koszyka
+        </Link>
+      </div>
+    </aside>
+  );
+}
