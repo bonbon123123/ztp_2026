@@ -3,9 +3,10 @@ import Link from "next/link";
 import { PriceTag } from "./PriceTag";
 import { formatPrice } from "../lib/money";
 import { ErrorState } from "./States";
+import { CheckoutButton } from "./CheckoutButton";
 import type { Cart } from "../lib/types";
 
-/** Podgląd koszyka obok półki: pozycje, suma jako cenówka i przejście do koszyka. */
+/** Podgląd koszyka obok półki: pozycje, suma jako cenówka, złożenie zamówienia i przejście do koszyka. */
 export function CartAside({ cart, error, onRetry }: { cart: Cart | null; error: string | null; onRetry: () => void }) {
   return (
     <aside aria-label="Koszyk" className="sticky top-6 self-start border-[1.5px] border-ink bg-white">
@@ -40,11 +41,12 @@ export function CartAside({ cart, error, onRetry }: { cart: Cart | null; error: 
         </div>
       )}
       <div className="px-4 pb-4 pt-1">
+        <CheckoutButton />
         <Link
           href="/cart"
-          className="block bg-ink py-3 text-center font-display text-lg font-bold uppercase tracking-[0.06em] text-tag hover:bg-[#333]"
+          className="mt-2 block border-[1.5px] border-ink py-2.5 text-center font-semibold hover:bg-rail"
         >
-          Przejdź do koszyka
+          Edytuj koszyk
         </Link>
       </div>
     </aside>

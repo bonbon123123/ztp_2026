@@ -7,6 +7,7 @@ import type { CartItem } from "../../lib/types";
 import { useShop } from "../../components/ShopProvider";
 import { Icon } from "../../components/Icon";
 import { PriceTag } from "../../components/PriceTag";
+import { CheckoutButton } from "../../components/CheckoutButton";
 import { EmptyState, ErrorState, LoadingState } from "../../components/States";
 
 export default function CartView() {
@@ -112,7 +113,8 @@ export default function CartView() {
           <PriceTag value={cart?.total_amount ?? 0} size="lg" />
         </div>
         <div className="px-4 pb-4">
-          <Link href="/products" className="block border-[1.5px] border-ink py-2.5 text-center font-semibold hover:bg-rail">
+          <CheckoutButton />
+          <Link href="/products" className="mt-2 block border-[1.5px] border-ink py-2.5 text-center font-semibold hover:bg-rail">
             Wróć do produktów
           </Link>
         </div>
