@@ -23,8 +23,10 @@ export function handleCancelOrder(command: CancelOrderCommand): Promise<Order> {
     await orderRepo.updateStatus(command.orderId, OrderStatus.CANCELLED, db);
 
     // 4. Zwrot sztuk z pozycji zamówienia na magazyn (checkout je zdjął).
+    // Blokady produktów w kolejności id (jak w checkout), żeby nie było zakleszczeń.
     const items = await orderRepo.findItems(command.orderId, db);
-    for (const item of items) await productRepo.increaseQuantity(item.product_id, item.quantity, db);
+    const byProduct = [...items].sort((a, b) => a.product_id - b.product_id);
+    for (const item of byProduct) await productRepo.increaseQuantity(item.product_id, item.quantity, db);
 
     const cancelled = (await orderRepo.findForUser(command.orderId, command.userId, db))!;
     return { ...cancelled, items };
