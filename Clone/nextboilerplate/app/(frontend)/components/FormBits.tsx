@@ -7,7 +7,8 @@ export function Field({
   hint,
   ...input
 }: React.InputHTMLAttributes<HTMLInputElement> & { id: string; label: string; error?: string; hint?: string }) {
-  const describedBy = [error && `${id}-err`, hint && `${id}-hint`].filter(Boolean).join(" ") || undefined;
+  // Podpowiedź jest ukryta, gdy pole ma błąd: wtedy opisuje je tylko komunikat błędu.
+  const describedBy = error ? `${id}-err` : hint ? `${id}-hint` : undefined;
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-[13px] font-semibold">

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
 import { apiPost, errorText } from "../../lib/apiClient";
 import { ErrorState } from "../../components/States";
@@ -21,21 +22,19 @@ export default function RegisterPage() {
   const router = useRouter();
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState<string | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors<RegisterFields>>({});
+  // Pola oznaczone przy ostatniej próbie wysłania. Błąd liczymy na bieżąco z aktualnych wartości,
+  // więc znika (albo zmienia treść), gdy użytkownik poprawia pole; nieoznaczonym polom nie dokładamy błędów.
+  const [flagged, setFlagged] = useState<readonly RegisterFields[]>([]);
   const [busy, setBusy] = useState(false);
   useRedirectIfLoggedIn("/dashboard");
 
-  // Zmiana pola aktualizuje tylko błędy już pokazane: poprawione znikają, reszta dostaje aktualną treść.
+  const current = validateRegister(form);
+  const fieldErrors: FieldErrors<RegisterFields> = {};
+  for (const k of flagged) if (current[k]) fieldErrors[k] = current[k];
+
   const set = (key: RegisterFields) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    const next = { ...form, [key]: e.target.value };
-    setForm(next);
-    setFieldErrors((prev) => {
-      if (!Object.keys(prev).length) return prev;
-      const fresh = validateRegister(next);
-      const kept: FieldErrors<RegisterFields> = {};
-      for (const k of REGISTER_ORDER) if (prev[k] && fresh[k]) kept[k] = fresh[k];
-      return kept;
-    });
+    const value = e.target.value;
+    setForm((f) => ({ ...f, [key]: value }));
   };
 
   async function handleSubmit(e: React.FormEvent) {
@@ -43,7 +42,8 @@ export default function RegisterPage() {
     setError(null);
     // Walidacja przed wysłaniem: przy błędach żadne żądanie nie idzie do API.
     const errors = validateRegister(form);
-    setFieldErrors(errors);
+    // flushSync: aria-invalid i komunikat muszą być w DOM, zanim fokus trafi na pole (czytnik ekranu je odczyta).
+    flushSync(() => setFlagged(REGISTER_ORDER.filter((k) => errors[k])));
     if (Object.keys(errors).length) {
       focusFirstInvalid(REGISTER_ORDER, errors);
       return;

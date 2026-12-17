@@ -14,7 +14,7 @@ import {
 
 export type FieldErrors<K extends string> = Partial<Record<K, string>>;
 
-export function emailError(email: string): string | undefined {
+function emailError(email: string): string | undefined {
   const v = email.trim();
   if (!v) return "E-mail jest wymagany.";
   if (!EMAIL_RE.test(v) || v.length > 254) return "Wymagany poprawny adres e-mail.";
@@ -29,7 +29,7 @@ function nameError(value: string, label: string): string | undefined {
 }
 
 /** Pierwsza niespełniona reguła hasła, w tej samej kolejności co na backendzie. */
-export function passwordStrengthError(password: string): string | undefined {
+function passwordStrengthError(password: string): string | undefined {
   if (!password) return "Hasło jest wymagane.";
   if (password.length < PASSWORD_MIN_LENGTH) return `Hasło musi mieć co najmniej ${PASSWORD_MIN_LENGTH} znaków.`;
   if (!UPPERCASE_RE.test(password)) return "Hasło musi zawierać co najmniej jedną wielką literę.";
@@ -38,10 +38,9 @@ export function passwordStrengthError(password: string): string | undefined {
 }
 
 export type LoginFields = "email" | "password";
-export type LoginForm = Record<LoginFields, string>;
 
 /** Logowanie: e-mail wymagany i poprawny, hasło wymagane (siłę sprawdza tylko rejestracja). */
-export function validateLogin(form: LoginForm): FieldErrors<LoginFields> {
+export function validateLogin(form: Record<LoginFields, string>): FieldErrors<LoginFields> {
   const errors: FieldErrors<LoginFields> = {};
   const e = emailError(form.email);
   if (e) errors.email = e;

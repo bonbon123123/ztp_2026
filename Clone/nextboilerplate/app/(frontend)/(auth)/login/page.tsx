@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { flushSync } from "react-dom";
 import { apiPost, errorText } from "../../lib/apiClient";
 import { ErrorState } from "../../components/States";
 import { useRedirectIfLoggedIn } from "../../lib/useRedirectIfLoggedIn";
@@ -31,27 +32,22 @@ function LoginForm() {
   const [email, setEmail] = useState(params.get("email") ?? "");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors<LoginFields>>({});
+  const [flagged, setFlagged] = useState<readonly LoginFields[]>([]);
   const [busy, setBusy] = useState(false);
   useRedirectIfLoggedIn(safeNext(params.get("next")));
 
-  // Błąd pola znika (albo się aktualizuje), gdy użytkownik je poprawia; nowych błędów nie dokładamy w trakcie pisania.
-  function revalidate(next: { email: string; password: string }) {
-    setFieldErrors((prev) => {
-      if (!Object.keys(prev).length) return prev;
-      const fresh = validateLogin(next);
-      const kept: FieldErrors<LoginFields> = {};
-      for (const k of LOGIN_ORDER) if (prev[k] && fresh[k]) kept[k] = fresh[k];
-      return kept;
-    });
-  }
+  // Błędy tylko dla pól oznaczonych przy wysłaniu, liczone z bieżących wartości: znikają po poprawieniu pola.
+  const current = validateLogin({ email, password });
+  const fieldErrors: FieldErrors<LoginFields> = {};
+  for (const k of flagged) if (current[k]) fieldErrors[k] = current[k];
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     // Walidacja przed wysłaniem: przy błędach żadne żądanie nie idzie do API.
     const errors = validateLogin({ email, password });
-    setFieldErrors(errors);
+    // flushSync: aria-invalid i komunikat muszą być w DOM, zanim fokus trafi na pole (czytnik ekranu je odczyta).
+    flushSync(() => setFlagged(LOGIN_ORDER.filter((k) => errors[k])));
     if (Object.keys(errors).length) {
       focusFirstInvalid(LOGIN_ORDER, errors);
       return;
@@ -92,10 +88,7 @@ function LoginForm() {
           autoComplete="email"
           value={email}
           error={fieldErrors.email}
-          onChange={(e) => {
-            setEmail(e.target.value);
-            revalidate({ email: e.target.value, password });
-          }}
+          onChange={(e) => setEmail(e.target.value)}
         />
         <Field
           id="password"
@@ -104,10 +97,7 @@ function LoginForm() {
           autoComplete="current-password"
           value={password}
           error={fieldErrors.password}
-          onChange={(e) => {
-            setPassword(e.target.value);
-            revalidate({ email, password: e.target.value });
-          }}
+          onChange={(e) => setPassword(e.target.value)}
         />
         <SubmitButton busy={busy} busyLabel="Logowanie…">
           Zaloguj
