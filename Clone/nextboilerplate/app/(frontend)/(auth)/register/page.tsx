@@ -6,27 +6,49 @@ import { apiPost, errorText } from "../../lib/apiClient";
 import { ErrorState } from "../../components/States";
 import { useRedirectIfLoggedIn } from "../../lib/useRedirectIfLoggedIn";
 import { Field, FormPanel, SubmitButton } from "../../components/FormBits";
+import {
+  focusFirstInvalid,
+  validateRegister,
+  type FieldErrors,
+  type RegisterFields,
+  type RegisterForm,
+} from "../../lib/validation";
 
-const EMPTY = { first_name: "", last_name: "", email: "", password: "", confirm_password: "" };
+const EMPTY: RegisterForm = { first_name: "", last_name: "", email: "", password: "", confirm_password: "" };
+const REGISTER_ORDER = ["first_name", "last_name", "email", "password", "confirm_password"] as const;
 
 export default function RegisterPage() {
   const router = useRouter();
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors<RegisterFields>>({});
   const [busy, setBusy] = useState(false);
   useRedirectIfLoggedIn("/dashboard");
 
-  const set = (key: keyof typeof EMPTY) => (e: React.ChangeEvent<HTMLInputElement>) =>
-    setForm((f) => ({ ...f, [key]: e.target.value }));
+  // Zmiana pola aktualizuje tylko błędy już pokazane: poprawione znikają, reszta dostaje aktualną treść.
+  const set = (key: RegisterFields) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const next = { ...form, [key]: e.target.value };
+    setForm(next);
+    setFieldErrors((prev) => {
+      if (!Object.keys(prev).length) return prev;
+      const fresh = validateRegister(next);
+      const kept: FieldErrors<RegisterFields> = {};
+      for (const k of REGISTER_ORDER) if (prev[k] && fresh[k]) kept[k] = fresh[k];
+      return kept;
+    });
+  };
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (Object.values(form).some((v) => v.trim() === "")) {
-      setError("Wypełnij wszystkie pola.");
+    setError(null);
+    // Walidacja przed wysłaniem: przy błędach żadne żądanie nie idzie do API.
+    const errors = validateRegister(form);
+    setFieldErrors(errors);
+    if (Object.keys(errors).length) {
+      focusFirstInvalid(REGISTER_ORDER, errors);
       return;
     }
     setBusy(true);
-    setError(null);
     try {
       await apiPost("/auth/register", { ...form, email: form.email.trim() });
       router.replace(`/login?registered=1&email=${encodeURIComponent(form.email.trim())}`);
@@ -45,10 +67,10 @@ export default function RegisterPage() {
       )}
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-3">
-          <Field id="first_name" label="Imię" autoComplete="given-name" value={form.first_name} onChange={set("first_name")} />
-          <Field id="last_name" label="Nazwisko" autoComplete="family-name" value={form.last_name} onChange={set("last_name")} />
+          <Field id="first_name" label="Imię" autoComplete="given-name" value={form.first_name} error={fieldErrors.first_name} onChange={set("first_name")} />
+          <Field id="last_name" label="Nazwisko" autoComplete="family-name" value={form.last_name} error={fieldErrors.last_name} onChange={set("last_name")} />
         </div>
-        <Field id="email" label="E-mail" type="email" autoComplete="email" value={form.email} onChange={set("email")} />
+        <Field id="email" label="E-mail" type="email" autoComplete="email" value={form.email} error={fieldErrors.email} onChange={set("email")} />
         <Field
           id="password"
           label="Hasło"
@@ -56,7 +78,7 @@ export default function RegisterPage() {
           autoComplete="new-password"
           hint="Co najmniej 8 znaków, wielka litera, cyfra i znak specjalny."
           value={form.password}
-          onChange={set("password")}
+          error={fieldErrors.password} onChange={set("password")}
         />
         <Field
           id="confirm_password"
@@ -64,7 +86,7 @@ export default function RegisterPage() {
           type="password"
           autoComplete="new-password"
           value={form.confirm_password}
-          onChange={set("confirm_password")}
+          error={fieldErrors.confirm_password} onChange={set("confirm_password")}
         />
         <SubmitButton busy={busy} busyLabel="Tworzenie konta…">
           Utwórz konto

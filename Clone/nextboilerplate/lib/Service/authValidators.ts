@@ -1,7 +1,7 @@
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const SPECIAL_CHARACTER_RE = /[!@#$%^&*()_\-+=\[{\]};:'",<.>/?\\|`~]/;
-const UPPERCASE_RE = /[A-Z]/;
-const DIGIT_RE = /\d/;
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const SPECIAL_CHARACTER_RE = /[!@#$%^&*()_\-+=\[{\]};:'",<.>/?\\|`~]/;
+export const UPPERCASE_RE = /[A-Z]/;
+export const DIGIT_RE = /\d/;
 
 export const PASSWORD_MIN_LENGTH = 8;
 export const NAME_MIN_LENGTH = 2;

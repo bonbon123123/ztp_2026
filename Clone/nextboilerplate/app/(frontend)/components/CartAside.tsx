@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { PriceTag } from "./PriceTag";
 import { formatPrice } from "../lib/money";
-import { ErrorState } from "./States";
+import { EmptyState, ErrorState, LoadingState } from "./States";
 import { CheckoutButton } from "./CheckoutButton";
 import type { Cart } from "../lib/types";
 
@@ -19,9 +19,9 @@ export function CartAside({ cart, error, onRetry }: { cart: Cart | null; error: 
         </div>
       )}
       {!cart ? (
-        !error && <p className="px-4 py-4 text-ink-soft">Wczytywanie koszyka…</p>
+        !error && <LoadingState compact message="Wczytywanie koszyka…" />
       ) : cart.items.length === 0 ? (
-        <p className="px-4 py-4 text-ink-soft">Koszyk jest pusty. Dodaj coś z półki.</p>
+        <EmptyState compact title="Koszyk jest pusty." description="Dodaj coś z półki." />
       ) : (
         <ul>
           {cart.items.map((i) => (

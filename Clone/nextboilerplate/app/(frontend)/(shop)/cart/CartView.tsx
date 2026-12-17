@@ -56,7 +56,7 @@ export default function CartView() {
         {loadError && !cart ? (
           <ErrorState message={loadError} onRetry={refreshCart} />
         ) : !cart ? (
-          <LoadingState label="Wczytywanie koszyka…" />
+          <LoadingState message="Wczytywanie koszyka…" />
         ) : cart.items.length === 0 ? (
           <EmptyState title="Koszyk jest pusty">
             Wybierz coś z{" "}

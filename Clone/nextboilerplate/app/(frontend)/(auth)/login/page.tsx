@@ -6,6 +6,9 @@ import { apiPost, errorText } from "../../lib/apiClient";
 import { ErrorState } from "../../components/States";
 import { useRedirectIfLoggedIn } from "../../lib/useRedirectIfLoggedIn";
 import { Field, FormPanel, SubmitButton } from "../../components/FormBits";
+import { focusFirstInvalid, validateLogin, type FieldErrors, type LoginFields } from "../../lib/validation";
+
+const LOGIN_ORDER = ["email", "password"] as const;
 
 /**
  * Bezpieczny powrót po zalogowaniu: adres rozwiązany względem naszej domeny musi mieć to samo
@@ -28,17 +31,32 @@ function LoginForm() {
   const [email, setEmail] = useState(params.get("email") ?? "");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors<LoginFields>>({});
   const [busy, setBusy] = useState(false);
   useRedirectIfLoggedIn(safeNext(params.get("next")));
 
+  // Błąd pola znika (albo się aktualizuje), gdy użytkownik je poprawia; nowych błędów nie dokładamy w trakcie pisania.
+  function revalidate(next: { email: string; password: string }) {
+    setFieldErrors((prev) => {
+      if (!Object.keys(prev).length) return prev;
+      const fresh = validateLogin(next);
+      const kept: FieldErrors<LoginFields> = {};
+      for (const k of LOGIN_ORDER) if (prev[k] && fresh[k]) kept[k] = fresh[k];
+      return kept;
+    });
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!email.trim() || !password) {
-      setError("Podaj e-mail i hasło.");
+    setError(null);
+    // Walidacja przed wysłaniem: przy błędach żadne żądanie nie idzie do API.
+    const errors = validateLogin({ email, password });
+    setFieldErrors(errors);
+    if (Object.keys(errors).length) {
+      focusFirstInvalid(LOGIN_ORDER, errors);
       return;
     }
     setBusy(true);
-    setError(null);
     try {
       await apiPost("/auth/login", { email: email.trim(), password });
       router.replace(safeNext(params.get("next")));
@@ -73,7 +91,11 @@ function LoginForm() {
           type="email"
           autoComplete="email"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          error={fieldErrors.email}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            revalidate({ email: e.target.value, password });
+          }}
         />
         <Field
           id="password"
@@ -81,7 +103,11 @@ function LoginForm() {
           type="password"
           autoComplete="current-password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          error={fieldErrors.password}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            revalidate({ email, password: e.target.value });
+          }}
         />
         <SubmitButton busy={busy} busyLabel="Logowanie…">
           Zaloguj

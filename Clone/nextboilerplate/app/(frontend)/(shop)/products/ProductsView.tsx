@@ -203,7 +203,7 @@ export default function ProductsView() {
         {loadError && !products ? (
           <ErrorState message={loadError} onRetry={() => setReload((n) => n + 1)} />
         ) : !products ? (
-          <LoadingState label="Wczytywanie produktów…" />
+          <LoadingState message="Wczytywanie produktów…" />
         ) : products.length === 0 ? (
           <EmptyState title="Półki są puste">W sklepie nie ma jeszcze żadnych produktów.</EmptyState>
         ) : filtered.length === 0 ? (

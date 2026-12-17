@@ -50,7 +50,7 @@ export default function DashboardView() {
     return (
       <section className="max-w-[1016px]">
         {heading}
-        <LoadingState label="Wczytywanie podsumowania…" />
+        <LoadingState message="Wczytywanie podsumowania…" />
       </section>
     );
   }

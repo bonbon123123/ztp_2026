@@ -95,7 +95,7 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
         <>
           <div className="h-14 bg-ink" />
           <main className="px-8 pt-6">
-            {error ? <ErrorState message={error} onRetry={retry} /> : <LoadingState label="Sprawdzanie sesji…" />}
+            {error ? <ErrorState message={error} onRetry={retry} /> : <LoadingState message="Sprawdzanie sesji…" />}
           </main>
         </>
       )}

@@ -8,7 +8,7 @@ export const instant = false;
 
 export default function Page() {
   return (
-    <Suspense fallback={<LoadingState label="Wczytywanie zamówienia…" />}>
+    <Suspense fallback={<LoadingState message="Wczytywanie zamówienia…" />}>
       <OrderView />
     </Suspense>
   );

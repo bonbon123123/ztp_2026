@@ -143,7 +143,7 @@ export default function OrderView() {
     );
   }
 
-  if (!order) return <LoadingState label="Wczytywanie zamówienia…" />;
+  if (!order) return <LoadingState message="Wczytywanie zamówienia…" />;
 
   const pending = order.status === "PENDING";
 

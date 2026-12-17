@@ -39,7 +39,7 @@ export default function OrdersView() {
       {error && !orders ? (
         <ErrorState message={error} onRetry={() => setReload((r) => r + 1)} />
       ) : !orders ? (
-        <LoadingState label="Wczytywanie zamówień…" />
+        <LoadingState message="Wczytywanie zamówień…" />
       ) : orders.length === 0 ? (
         <EmptyState title="Nie masz jeszcze zamówień">
           Dodaj produkty z{" "}
