@@ -55,20 +55,23 @@ export default function DashboardView() {
     );
   }
 
+  // Liczniki jak etykiety na listwie półki: każda w kolorze swojego statusu (jak StatusBadge).
   const counters = (
-    <dl aria-label="Liczba zamówień według statusu" className="mb-8 grid grid-cols-4 border-[1.5px] border-ink bg-white">
-      <Counter label="Wszystkie zamówienia" value={summary.total_orders} />
-      <Counter label="W realizacji" value={summary.pending_orders} />
-      <Counter label="Zrealizowane" value={summary.completed_orders} />
-      <Counter label="Anulowane" value={summary.cancelled_orders} alert />
-    </dl>
+    <div className="mb-8">
+      <dl aria-label="Liczba zamówień według statusu" className="grid grid-cols-4 gap-x-5">
+        <Counter label="Wszystkie zamówienia" value={summary.total_orders} tone="plain" />
+        <Counter label="W realizacji" value={summary.pending_orders} tone="pending" />
+        <Counter label="Zrealizowane" value={summary.completed_orders} tone="completed" />
+        <Counter label="Anulowane" value={summary.cancelled_orders} tone="cancelled" />
+      </dl>
+      <div aria-hidden="true" className="-mx-2 h-3.5 border-b-[3px] border-t-2 border-b-rail-dark border-t-rail-edge bg-rail" />
+    </div>
   );
 
   if (summary.total_orders === 0) {
     return (
       <section>
         {heading}
-        {counters}
         <EmptyState title="Nie masz jeszcze zamówień">
           <p>Wybierz produkty z półki, a zamówienia pojawią się tutaj.</p>
           <Link
@@ -82,6 +85,9 @@ export default function DashboardView() {
     );
   }
 
+  // Ostatnie zamówienie jest w panelu obok, więc lista pokazuje tylko wcześniejsze.
+  const earlier = summary.recent_orders.filter((o) => o.id !== summary.last_order?.id);
+
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_360px] gap-8">
       <div>
@@ -90,13 +96,19 @@ export default function DashboardView() {
         <section aria-labelledby="recent-title">
           <div className="mb-2.5 flex items-baseline justify-between">
             <h2 id="recent-title" className="font-display text-2xl font-bold uppercase tracking-[0.03em]">
-              Ostatnie zamówienia
+              Wcześniejsze zamówienia
             </h2>
             <Link href="/orders" className="font-semibold underline underline-offset-[3px] hover:no-underline">
               Wszystkie zamówienia
             </Link>
           </div>
-          <RecentOrders orders={summary.recent_orders} />
+          {earlier.length > 0 ? (
+            <RecentOrders orders={earlier} />
+          ) : (
+            <EmptyState title="Brak wcześniejszych zamówień" compact>
+              Na razie masz tylko zamówienie z panelu obok.
+            </EmptyState>
+          )}
         </section>
       </div>
 
@@ -105,20 +117,32 @@ export default function DashboardView() {
   );
 }
 
-function Counter({ label, value, alert = false }: { label: string; value: number; alert?: boolean }) {
+const TONES = {
+  plain: "bg-white text-ink border-ink",
+  pending: "bg-tag text-ink border-tag-edge",
+  completed: "bg-ink text-white border-ink",
+  cancelled: "bg-white text-alert border-alert",
+} as const;
+
+function Counter({ label, value, tone }: { label: string; value: number; tone: keyof typeof TONES }) {
   return (
-    <div className="flex flex-col-reverse border-r-[1.5px] border-ink px-4 pb-3 pt-2.5 last:border-r-0">
-      <dt className="text-[13px] font-semibold uppercase tracking-[0.06em] text-ink-soft">{label}</dt>
-      <dd className={`font-display text-[44px] font-bold leading-none ${alert && value > 0 ? "text-alert" : ""}`}>
-        {value}
-      </dd>
+    <div className={`flex flex-col-reverse border-[1.5px] border-b-0 px-4 pb-3 pt-2.5 ${TONES[tone]}`}>
+      <dt className="text-[13px] font-semibold uppercase tracking-[0.06em]">{label}</dt>
+      <dd className="font-display text-[44px] font-bold leading-none">{value}</dd>
     </div>
   );
 }
 
 function RecentOrders({ orders }: { orders: OrderSummary[] }) {
   return (
-    <table className="w-full border-collapse border-[1.5px] border-ink bg-white">
+    <table className="w-full table-fixed border-collapse border-[1.5px] border-ink bg-white">
+      <colgroup>
+        <col className="w-[28%]" />
+        <col className="w-[22%]" />
+        <col className="w-[22%]" />
+        <col className="w-[14%]" />
+        <col className="w-[14%]" />
+      </colgroup>
       <thead>
         <tr className="border-b-[1.5px] border-ink text-left text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-soft">
           <th className="px-4 py-2.5 font-semibold">Numer</th>
@@ -133,6 +157,7 @@ function RecentOrders({ orders }: { orders: OrderSummary[] }) {
           <tr key={o.id} className="border-b border-line last:border-b-0 hover:bg-rail/60">
             <td className="px-4 py-3">
               <Link href={`/orders/${o.id}`} className="font-semibold underline underline-offset-[3px] hover:no-underline">
+                <span className="sr-only">Zamówienie </span>
                 {o.order_number}
               </Link>
             </td>

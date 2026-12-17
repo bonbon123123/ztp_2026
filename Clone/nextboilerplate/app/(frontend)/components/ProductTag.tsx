@@ -60,7 +60,14 @@ export function ProductTag({ product, inCart, busy, locked, cartUnavailable, mes
         outOfStock ? "border-rail-edge bg-off text-ink-soft" : "bg-tag"
       }`}
     >
-      <h2 className="pr-2 text-[15px] font-semibold leading-snug">{product.name}</h2>
+      {/* Dziurka cenówki do zawieszenia na haczyku: tylko ozdoba. */}
+      <span
+        aria-hidden="true"
+        className={`absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full border bg-white ${
+          outOfStock ? "border-rail-edge" : "border-tag-edge"
+        }`}
+      />
+      <h2 className="pr-5 text-[15px] font-semibold leading-snug">{product.name}</h2>
       {outOfStock && (
         <span className="absolute right-3 top-11 -rotate-6 bg-ink px-2 font-display text-lg font-bold tracking-[0.1em] text-white">
           BRAK

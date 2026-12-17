@@ -186,12 +186,18 @@ export default function OrderView() {
           )}
         </div>
 
-        <table className="w-full border-collapse border-[1.5px] border-ink bg-white">
+        <table className="w-full table-fixed border-collapse border-[1.5px] border-ink bg-white">
+          <colgroup>
+            <col className="w-[44%]" />
+            <col className="w-[18%]" />
+            <col className="w-[18%]" />
+            <col className="w-[20%]" />
+          </colgroup>
           <thead>
             <tr className="border-b-[1.5px] border-ink text-left text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-soft">
-              <th className="w-[45%] px-4 py-2.5 font-semibold">Produkt</th>
-              <th className="px-4 py-2.5 text-right font-semibold">Ilość</th>
+              <th className="px-4 py-2.5 font-semibold">Produkt</th>
               <th className="px-4 py-2.5 text-right font-semibold">Cena za szt.</th>
+              <th className="px-4 py-2.5 text-center font-semibold">Ilość</th>
               <th className="px-4 py-2.5 text-right font-semibold">Wartość</th>
             </tr>
           </thead>
@@ -199,8 +205,8 @@ export default function OrderView() {
             {order.items.map((i) => (
               <tr key={i.id} className="border-b border-line last:border-b-0">
                 <td className="px-4 py-3 font-semibold">{i.product_name}</td>
-                <td className="px-4 py-3 text-right">{formatPieces(i.quantity)}</td>
                 <td className="px-4 py-3 text-right">{formatPrice(i.unit_price)}</td>
+                <td className="px-4 py-3 text-center">{formatPieces(i.quantity)}</td>
                 <td className="px-4 py-3 text-right font-semibold">{formatPrice(i.line_total)}</td>
               </tr>
             ))}

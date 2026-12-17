@@ -49,7 +49,14 @@ export default function OrdersView() {
           i złóż zamówienie w koszyku.
         </EmptyState>
       ) : (
-        <table className="w-full border-collapse border-[1.5px] border-ink bg-white">
+        <table className="w-full table-fixed border-collapse border-[1.5px] border-ink bg-white">
+          <colgroup>
+            <col className="w-[28%]" />
+            <col className="w-[22%]" />
+            <col className="w-[22%]" />
+            <col className="w-[14%]" />
+            <col className="w-[14%]" />
+          </colgroup>
           <thead>
             <tr className="border-b-[1.5px] border-ink text-left text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-soft">
               <th className="px-4 py-2.5 font-semibold">Numer</th>
@@ -57,16 +64,13 @@ export default function OrdersView() {
               <th className="px-4 py-2.5 font-semibold">Status</th>
               <th className="px-4 py-2.5 text-right font-semibold">Produkty</th>
               <th className="px-4 py-2.5 text-right font-semibold">Suma</th>
-              <th className="w-px px-4 py-2.5">
-                <span className="sr-only">Szczegóły</span>
-              </th>
             </tr>
           </thead>
           <tbody>
             {orders.map((o) => (
               <tr key={o.id} className="border-b border-line last:border-b-0 hover:bg-rail/60">
                 <td className="px-4 py-3">
-                  <Link href={`/orders/${o.id}`} className="font-semibold underline-offset-[3px] hover:underline">
+                  <Link href={`/orders/${o.id}`} className="font-semibold underline underline-offset-[3px] hover:no-underline">
                     <span className="sr-only">Zamówienie </span>
                     {o.order_number}
                   </Link>
@@ -77,17 +81,6 @@ export default function OrdersView() {
                 </td>
                 <td className="px-4 py-3 text-right">{formatPieces(o.items_count)}</td>
                 <td className="px-4 py-3 text-right font-semibold">{formatPrice(o.total_amount)}</td>
-                <td className="px-4 py-3">
-                  {/* Jedno miejsce fokusu na wiersz (numer); ten link tylko dla myszy. */}
-                  <Link
-                    href={`/orders/${o.id}`}
-                    tabIndex={-1}
-                    aria-hidden="true"
-                    className="whitespace-nowrap font-semibold underline underline-offset-[3px] hover:no-underline"
-                  >
-                    Szczegóły
-                  </Link>
-                </td>
               </tr>
             ))}
           </tbody>

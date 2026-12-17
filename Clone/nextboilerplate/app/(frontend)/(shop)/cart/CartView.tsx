@@ -66,14 +66,21 @@ export default function CartView() {
             .
           </EmptyState>
         ) : (
-          <table className="w-full border-collapse border-[1.5px] border-ink bg-white">
+          <table className="w-full table-fixed border-collapse border-[1.5px] border-ink bg-white">
+            <colgroup>
+              <col className="w-[44%]" />
+              <col className="w-[18%]" />
+              <col className="w-[18%]" />
+              <col className="w-[10%]" />
+              <col className="w-[10%]" />
+            </colgroup>
             <thead>
               <tr className="border-b-[1.5px] border-ink text-left text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-soft">
-                <th className="w-[45%] px-4 py-2.5 font-semibold">Produkt</th>
+                <th className="px-4 py-2.5 font-semibold">Produkt</th>
                 <th className="px-4 py-2.5 text-right font-semibold">Cena za szt.</th>
                 <th className="px-4 py-2.5 text-center font-semibold">Ilość</th>
                 <th className="px-4 py-2.5 text-right font-semibold">Wartość</th>
-                <th className="w-px px-4 py-2.5">
+                <th className="px-4 py-2.5">
                   <span className="sr-only">Akcje</span>
                 </th>
               </tr>
