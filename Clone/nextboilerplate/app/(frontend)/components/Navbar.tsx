@@ -42,7 +42,7 @@ export function Navbar({ user, cartCount }: { user: User; cartCount: number | nu
               href={l.href}
               aria-current={active ? "page" : undefined}
               className={`px-3.5 py-2 transition-colors ${
-                active ? "bg-tag font-semibold text-ink" : "text-[#cfcfcf] hover:bg-white/10 hover:text-white"
+                active ? "bg-tag font-semibold text-ink" : "text-on-dark-soft hover:bg-white/10 hover:text-white"
               }`}
             >
               {l.label}
@@ -58,7 +58,7 @@ export function Navbar({ user, cartCount }: { user: User; cartCount: number | nu
           );
         })}
       </nav>
-      <div className="ml-auto flex items-center gap-5 text-[14px] text-[#cfcfcf]">
+      <div className="ml-auto flex items-center gap-5 text-[14px] text-on-dark-soft">
         <span title="Zalogowany użytkownik">{user.email}</span>
         <button
           type="button"

@@ -25,7 +25,7 @@ export function CartAside({ cart, error, onRetry }: { cart: Cart | null; error: 
       ) : (
         <ul>
           {cart.items.map((i) => (
-            <li key={i.item_id} className="flex justify-between gap-3 border-b border-[#ddd] px-4 py-3">
+            <li key={i.item_id} className="flex justify-between gap-3 border-b border-line px-4 py-3">
               <span className="font-semibold">
                 {i.product_name} <span className="font-normal text-ink-soft">×{i.quantity}</span>
               </span>

@@ -40,7 +40,7 @@ export function SubmitButton({ busy, children, busyLabel }: { busy: boolean; chi
     <button
       type="submit"
       disabled={busy}
-      className="mt-2 h-12 w-full bg-ink font-display text-lg font-bold uppercase tracking-[0.06em] text-tag transition-colors hover:bg-[#333] disabled:cursor-wait disabled:opacity-70"
+      className="mt-2 h-12 w-full bg-ink font-display text-lg font-bold uppercase tracking-[0.06em] text-tag transition-colors hover:bg-ink-hover disabled:cursor-wait disabled:opacity-70"
     >
       {busy ? busyLabel : children}
     </button>

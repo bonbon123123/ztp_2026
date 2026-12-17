@@ -37,6 +37,11 @@ body {
   --color-mute: #8a877c;
   --color-off: #e4e2dc;
   --color-alert: #e0312b;
+  --color-ink-hover: #333333;
+  --color-line: #dddddd;
+  --color-disabled: #d3d0c8;
+  --color-placeholder: #6b6860;
+  --color-on-dark-soft: #cfcfcf;
   --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
   --font-body: var(--font-barlow), "Helvetica Neue", Arial, sans-serif;
 }

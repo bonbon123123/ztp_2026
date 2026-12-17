@@ -131,7 +131,7 @@ export default function OrderView() {
   if (!validId || (loadError && !order)) {
     const missing = !validId || loadError?.status === 404 || loadError?.status === 400;
     return (
-      <section className="max-w-[1016px]">
+      <section>
         <h1 className="mb-4 font-display text-[34px] font-bold uppercase tracking-[0.02em]">Zamówienie</h1>
         {missing ? (
           <ErrorState message="Nie ma takiego zamówienia na Twoim koncie. Sprawdź numer na liście zamówień." />
@@ -197,7 +197,7 @@ export default function OrderView() {
           </thead>
           <tbody>
             {order.items.map((i) => (
-              <tr key={i.id} className="border-b border-[#ddd] last:border-b-0">
+              <tr key={i.id} className="border-b border-line last:border-b-0">
                 <td className="px-4 py-3 font-semibold">{i.product_name}</td>
                 <td className="px-4 py-3 text-right">{formatPieces(i.quantity)}</td>
                 <td className="px-4 py-3 text-right">{formatPrice(i.unit_price)}</td>
@@ -238,7 +238,7 @@ export default function OrderView() {
                 type="button"
                 onClick={complete}
                 aria-disabled={running !== null || undefined}
-                className="block w-full bg-ink py-3 text-center font-display text-lg font-bold uppercase tracking-[0.06em] text-tag hover:bg-[#333] aria-disabled:cursor-wait aria-disabled:bg-ink-soft aria-disabled:text-off"
+                className="block w-full bg-ink py-3 text-center font-display text-lg font-bold uppercase tracking-[0.06em] text-tag hover:bg-ink-hover aria-disabled:cursor-wait aria-disabled:bg-ink-soft aria-disabled:text-off"
               >
                 {running === "complete" ? "Kończenie…" : "Zakończ zamówienie"}
               </button>

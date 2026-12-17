@@ -40,7 +40,7 @@ export default function DashboardView() {
 
   if (error && !summary) {
     return (
-      <section className="max-w-[1016px]">
+      <section>
         {heading}
         <ErrorState message={`Nie udało się wczytać podsumowania. ${error}`} onRetry={() => setReload((r) => r + 1)} />
       </section>
@@ -48,7 +48,7 @@ export default function DashboardView() {
   }
   if (!summary) {
     return (
-      <section className="max-w-[1016px]">
+      <section>
         {heading}
         <LoadingState message="Wczytywanie podsumowania…" />
       </section>
@@ -66,14 +66,14 @@ export default function DashboardView() {
 
   if (summary.total_orders === 0) {
     return (
-      <section className="max-w-[1016px]">
+      <section>
         {heading}
         {counters}
         <EmptyState title="Nie masz jeszcze zamówień">
           <p>Wybierz produkty z półki, a zamówienia pojawią się tutaj.</p>
           <Link
             href="/products"
-            className="mt-4 inline-block bg-ink px-5 py-3 font-display text-lg font-bold uppercase tracking-[0.06em] text-tag hover:bg-[#333]"
+            className="mt-4 inline-block bg-ink px-5 py-3 font-display text-lg font-bold uppercase tracking-[0.06em] text-tag hover:bg-ink-hover"
           >
             Przejdź do produktów
           </Link>
@@ -130,7 +130,7 @@ function RecentOrders({ orders }: { orders: OrderSummary[] }) {
       </thead>
       <tbody>
         {orders.map((o) => (
-          <tr key={o.id} className="border-b border-[#ddd] last:border-b-0 hover:bg-rail/60">
+          <tr key={o.id} className="border-b border-line last:border-b-0 hover:bg-rail/60">
             <td className="px-4 py-3">
               <Link href={`/orders/${o.id}`} className="font-semibold underline underline-offset-[3px] hover:no-underline">
                 {o.order_number}

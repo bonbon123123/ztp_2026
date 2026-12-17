@@ -28,7 +28,7 @@ export default function OrdersView() {
   }, [reload]);
 
   return (
-    <section aria-labelledby="orders-title" className="max-w-[1016px]">
+    <section aria-labelledby="orders-title">
       <div className="mb-4 flex items-baseline justify-between">
         <h1 id="orders-title" className="font-display text-[34px] font-bold uppercase tracking-[0.02em]">
           Zamówienia
@@ -64,7 +64,7 @@ export default function OrdersView() {
           </thead>
           <tbody>
             {orders.map((o) => (
-              <tr key={o.id} className="border-b border-[#ddd] last:border-b-0 hover:bg-rail/60">
+              <tr key={o.id} className="border-b border-line last:border-b-0 hover:bg-rail/60">
                 <td className="px-4 py-3">
                   <Link href={`/orders/${o.id}`} className="font-semibold underline-offset-[3px] hover:underline">
                     <span className="sr-only">Zamówienie </span>

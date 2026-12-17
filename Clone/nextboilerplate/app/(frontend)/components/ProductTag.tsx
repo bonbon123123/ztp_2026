@@ -56,7 +56,7 @@ export function ProductTag({ product, inCart, busy, locked, cartUnavailable, mes
   return (
     <article
       aria-label={product.name}
-      className={`relative flex min-h-[252px] flex-col border-b border-tag-edge px-3.5 pb-3.5 pt-3 ${
+      className={`relative flex flex-col border-b border-tag-edge px-3.5 pb-3.5 pt-3 ${
         outOfStock ? "border-rail-edge bg-off text-ink-soft" : "bg-tag"
       }`}
     >
@@ -77,51 +77,56 @@ export function ProductTag({ product, inCart, busy, locked, cartUnavailable, mes
       </div>
       {inCart > 0 && <p className="mt-1 text-[12px] font-semibold">W koszyku: {inCart} szt.</p>}
 
-      <form onSubmit={submit} noValidate className="mt-auto flex flex-wrap gap-1.5 pt-3">
-        <label htmlFor={inputId} className="sr-only">
-          Liczba sztuk: {product.name}
-        </label>
-        <input
-          id={inputId}
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={addable || undefined}
-          value={raw}
-          disabled={blocked}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errorId : undefined}
-          onChange={(e) => {
-            setRaw(e.target.value);
-            setLocalError(null);
-          }}
-          className={`h-[34px] w-14 bg-white text-center outline-offset-0 disabled:border-rail-dark disabled:bg-[#d3d0c8] disabled:text-ink-soft ${
-            error ? "border-2 border-alert" : "border-[1.5px] border-ink"
-          }`}
-        />
-        <button
-          type="submit"
-          disabled={blocked}
-          aria-disabled={waiting || undefined}
-          className="h-[34px] flex-1 bg-ink px-2 font-display text-[15px] font-bold uppercase tracking-[0.06em] text-tag transition-colors hover:bg-[#333] disabled:cursor-not-allowed disabled:bg-[#d3d0c8] disabled:text-ink-soft aria-disabled:cursor-wait aria-disabled:opacity-70"
-        >
-          {outOfStock
-            ? "Niedostępny"
-            : cartUnavailable
-              ? "Brak koszyka"
-              : addable === 0
-                ? "Maks. w koszyku"
-                : busy
-                  ? "Dodawanie…"
-                  : "Do koszyka"}
-        </button>
+      <form onSubmit={submit} noValidate className="mt-auto pt-4">
+        <div className="flex gap-1.5">
+          {!blocked && (
+            <>
+              <label htmlFor={inputId} className="sr-only">
+                Liczba sztuk: {product.name}
+              </label>
+              <input
+                id={inputId}
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={addable || undefined}
+                value={raw}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? errorId : undefined}
+                onChange={(e) => {
+                  setRaw(e.target.value);
+                  setLocalError(null);
+                }}
+                className={`h-[34px] w-14 shrink-0 bg-white text-center outline-offset-0 ${
+                  error ? "border-2 border-alert" : "border-[1.5px] border-ink"
+                }`}
+              />
+            </>
+          )}
+          <button
+            type="submit"
+            disabled={blocked}
+            aria-disabled={waiting || undefined}
+            className="h-[34px] min-w-0 flex-1 whitespace-nowrap bg-ink px-2 font-display text-[15px] font-bold uppercase tracking-[0.06em] text-tag transition-colors hover:bg-ink-hover disabled:cursor-not-allowed disabled:bg-disabled disabled:text-ink-soft aria-disabled:cursor-wait aria-disabled:opacity-70"
+          >
+            {outOfStock
+              ? "Niedostępny"
+              : cartUnavailable
+                ? "Brak koszyka"
+                : addable === 0
+                  ? "Maks. w koszyku"
+                  : busy
+                    ? "Dodawanie…"
+                    : "Do koszyka"}
+          </button>
+        </div>
         {error && (
-          <p id={errorId} role="alert" className="basis-full bg-alert px-1.5 py-0.5 text-[12px] font-semibold leading-snug text-white">
+          <p id={errorId} role="alert" className="mt-1.5 bg-alert px-1.5 py-0.5 text-[12px] font-semibold leading-snug text-white">
             {error}
           </p>
         )}
         {!error && message?.kind === "ok" && (
-          <p role="status" className="basis-full text-[12px] font-semibold leading-snug">
+          <p role="status" className="mt-1.5 text-[12px] font-semibold leading-snug">
             {message.text}
           </p>
         )}

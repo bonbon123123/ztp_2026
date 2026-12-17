@@ -120,11 +120,22 @@ export default function ProductsView() {
             Produkty
           </h1>
           {products && (
-            <p className="text-[14px] text-ink-soft" aria-live="polite">
-              {filtered.length === products.length
-                ? `${products.length} produktów`
-                : `${filtered.length} z ${products.length} produktów`}
-            </p>
+            <div className="flex items-baseline gap-4 text-[14px]">
+              <p className="text-ink-soft" aria-live="polite">
+                {filtered.length === products.length
+                  ? `${products.length} produktów`
+                  : `${filtered.length} z ${products.length} produktów`}
+              </p>
+              {filtersActive && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="font-semibold underline underline-offset-[3px] hover:no-underline"
+                >
+                  Wyczyść filtry
+                </button>
+              )}
+            </div>
           )}
         </div>
 
@@ -151,7 +162,7 @@ export default function ProductsView() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="np. rogal"
-              className={`${field} placeholder:text-[#6b6860]`}
+              className={`${field} placeholder:text-placeholder`}
             />
           </label>
           <label className={labelCls}>
@@ -162,7 +173,7 @@ export default function ProductsView() {
               onChange={(e) => setPriceFrom(e.target.value)}
               placeholder="0,00"
               aria-invalid={priceInvalid || rangeInverted || undefined}
-              className={`${field} w-24 placeholder:text-[#6b6860]`}
+              className={`${field} w-24 placeholder:text-placeholder`}
             />
           </label>
           <label className={labelCls}>
@@ -173,7 +184,7 @@ export default function ProductsView() {
               onChange={(e) => setPriceTo(e.target.value)}
               placeholder="bez limitu"
               aria-invalid={priceInvalid || rangeInverted || undefined}
-              className={`${field} w-24 placeholder:text-[#6b6860]`}
+              className={`${field} w-24 placeholder:text-placeholder`}
             />
           </label>
           <label className="flex h-[34px] items-center gap-2 font-medium">
@@ -185,14 +196,6 @@ export default function ProductsView() {
             />
             Tylko dostępne
           </label>
-          <button
-            type="button"
-            onClick={clearFilters}
-            disabled={!filtersActive}
-            className="h-[34px] px-1 font-semibold underline underline-offset-[3px] hover:no-underline disabled:invisible"
-          >
-            Wyczyść filtry
-          </button>
           {(priceInvalid || rangeInverted) && (
             <p role="alert" className="basis-full text-[13px] font-semibold text-alert">
               {priceInvalid ? "Cena musi być liczbą, np. 12,50." : "Cena od jest większa niż cena do."}

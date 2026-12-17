@@ -55,7 +55,7 @@ export function CheckoutButton() {
         onClick={placeOrder}
         disabled={empty}
         aria-disabled={locked || undefined}
-        className="block w-full bg-ink py-3 text-center font-display text-lg font-bold uppercase tracking-[0.06em] text-tag hover:bg-[#333] disabled:cursor-not-allowed disabled:bg-off disabled:text-mute aria-disabled:cursor-wait"
+        className="block w-full bg-ink py-3 text-center font-display text-lg font-bold uppercase tracking-[0.06em] text-tag hover:bg-ink-hover disabled:cursor-not-allowed disabled:bg-off disabled:text-mute aria-disabled:cursor-wait"
       >
         {placing ? "Składanie zamówienia…" : "Złóż zamówienie"}
       </button>

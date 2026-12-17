@@ -156,7 +156,7 @@ function CartRow({
     "flex h-[34px] w-[34px] items-center justify-center border-[1.5px] border-ink bg-white hover:bg-tag aria-disabled:cursor-not-allowed aria-disabled:border-rail-dark aria-disabled:text-mute aria-disabled:hover:bg-white";
 
   return (
-    <tr className={`border-b border-[#ddd] last:border-b-0 ${busy ? "opacity-60" : ""}`} aria-busy={busy || undefined}>
+    <tr className={`border-b border-line last:border-b-0 ${busy ? "opacity-60" : ""}`} aria-busy={busy || undefined}>
       <td className="px-4 py-3">
         <span className="font-semibold">{item.product_name}</span>
         <span className="block text-[12px] text-ink-soft">w magazynie: {item.available_quantity} szt.</span>

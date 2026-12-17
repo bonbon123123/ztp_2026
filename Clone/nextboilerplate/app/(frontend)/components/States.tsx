@@ -1,6 +1,7 @@
 // Wspólne stany widoków: ładowanie, błąd i brak danych (lab 4.3).
 // Każdy widok sklepu pokazuje je tylko przez te trzy komponenty.
-// `compact` to wariant do wąskiego panelu bocznego koszyka.
+// `compact` to wariant do wąskiego panelu bocznego koszyka. Pełny EmptyState to pusta półka:
+// ta sama szyna co pod cenówkami na /products.
 
 export function LoadingState({ message = "Ładowanie danych…", compact = false }: { message?: string; compact?: boolean }) {
   return (
@@ -52,7 +53,7 @@ export function EmptyState({
     );
   }
   return (
-    <div className="border-[1.5px] border-dashed border-rail-dark bg-rail px-6 py-10">
+    <div className="border-b-[3px] border-t-2 border-b-rail-dark border-t-rail-edge bg-rail px-6 py-10">
       <p className="font-display text-2xl font-bold uppercase tracking-[0.02em]">{title}</p>
       {body && <div className="mt-1 text-ink-soft">{body}</div>}
     </div>
