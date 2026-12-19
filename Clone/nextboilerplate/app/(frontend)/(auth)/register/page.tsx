@@ -95,7 +95,7 @@ export default function RegisterPage() {
       </form>
       <p className="mt-5 text-ink-soft">
         Masz już konto?{" "}
-        <ButtonLink variant="plain" href="/login" className="text-ink">
+        <ButtonLink variant="inline" href="/login" className="underline-offset-[3px]">
           Zaloguj się
         </ButtonLink>
       </p>

@@ -16,8 +16,13 @@ const VARIANTS = {
   /** Akcja nieodwracalna (anulowanie): jedyny czerwony przycisk. */
   danger:
     "border-[1.5px] border-alert text-center font-semibold text-alert hover:bg-alert hover:text-white aria-disabled:cursor-wait aria-disabled:opacity-60 aria-disabled:hover:bg-transparent aria-disabled:hover:text-alert",
-  /** Akcja w tekście: podkreślony napis („Wyczyść filtry”, „Spróbuj ponownie”, linki w zdaniu). */
+  /** Samodzielna akcja tekstowa: podkreślenie znika po najechaniu („Wyczyść filtry”, „Spróbuj ponownie”, numer zamówienia). */
   plain: "font-semibold underline underline-offset-[3px] hover:no-underline aria-disabled:cursor-wait aria-disabled:opacity-60",
+  /**
+   * Link w środku zdania („półki z produktami”, „Zaloguj się”): stałe podkreślenie w kolorze druku.
+   * Odsunięcie podkreślenia (`underline-offset-[3px]`) dokłada miejsce użycia, gdy go chce.
+   */
+  inline: "font-semibold text-ink underline",
   /** Kwadratowy krok ilości (−/+). aria-disabled oznacza tu granicę ilości, nie tylko oczekiwanie. */
   stepper:
     "flex h-[34px] w-[34px] items-center justify-center border-[1.5px] border-ink bg-white hover:bg-tag aria-disabled:cursor-not-allowed aria-disabled:border-rail-dark aria-disabled:text-mute aria-disabled:hover:bg-white",
@@ -31,10 +36,17 @@ const SIZES = {
   lg: "py-3 text-lg",
 } as const;
 
-const DEFAULT_SIZE: Record<Variant, Size> = { primary: "lg", secondary: "md", danger: "md", plain: "none", stepper: "none" };
+const DEFAULT_SIZE: Record<Variant, Size> = {
+  primary: "lg",
+  secondary: "md",
+  danger: "md",
+  plain: "none",
+  inline: "none",
+  stepper: "none",
+};
 
-export type Variant = keyof typeof VARIANTS;
-export type Size = keyof typeof SIZES;
+type Variant = keyof typeof VARIANTS;
+type Size = keyof typeof SIZES;
 
 type StyleProps = {
   variant?: Variant;
@@ -44,7 +56,7 @@ type StyleProps = {
   className?: string;
 };
 
-export function buttonClass({ variant = "primary", size, block = false, className = "" }: StyleProps) {
+function buttonClass({ variant = "primary", size, block = false, className = "" }: StyleProps) {
   return [VARIANTS[variant], SIZES[size ?? DEFAULT_SIZE[variant]], block ? "block w-full" : "", className]
     .filter(Boolean)
     .join(" ");
@@ -60,13 +72,16 @@ type ButtonProps = StyleProps &
   };
 
 export function Button({ variant, size, block, className, busy = false, type = "button", onClick, ...rest }: ButtonProps) {
+  // Prawdziwe `disabled` wygrywa z busy: bez aria-disabled nie dochodzą style oczekiwania (krycie,
+  // kursor, wyłączony hover), więc trwale nieaktywny przycisk zawsze wygląda tak samo.
+  const waiting = busy && !rest.disabled;
   return (
     <button
       type={type}
       {...rest}
-      aria-disabled={busy || rest["aria-disabled"] || undefined}
+      aria-disabled={rest.disabled ? undefined : waiting || rest["aria-disabled"] || undefined}
       onClick={(e) => {
-        if (busy) {
+        if (waiting) {
           e.preventDefault(); // także wysłanie formularza przyciskiem submit
           return;
         }

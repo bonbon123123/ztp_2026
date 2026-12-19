@@ -9,7 +9,7 @@ import type { Cart } from "../lib/types";
 /** Podgląd koszyka obok półki: pozycje, suma jako cenówka, złożenie zamówienia i przejście do koszyka. */
 export function CartAside({ cart, error, onRetry }: { cart: Cart | null; error: string | null; onRetry: () => void }) {
   return (
-    <SidePanel label="Koszyk" title="Koszyk">
+    <SidePanel title="Koszyk">
       {error && (
         <div className="p-4">
           <ErrorState message={`Nie udało się wczytać koszyka. ${error}`} onRetry={onRetry} />

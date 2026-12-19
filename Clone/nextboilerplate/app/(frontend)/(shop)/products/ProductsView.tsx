@@ -208,7 +208,7 @@ export default function ProductsView() {
         ) : filtered.length === 0 ? (
           <EmptyState title="Nic nie pasuje do filtrów">
             Zmień kryteria albo{" "}
-            <Button variant="plain" onClick={clearFilters} className="text-ink">
+            <Button variant="inline" onClick={clearFilters} className="underline-offset-[3px]">
               wyczyść filtry
             </Button>
             .

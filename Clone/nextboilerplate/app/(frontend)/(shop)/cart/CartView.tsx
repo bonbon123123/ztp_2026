@@ -61,7 +61,7 @@ export default function CartView() {
         ) : cart.items.length === 0 ? (
           <EmptyState title="Koszyk jest pusty">
             Wybierz coś z{" "}
-            <ButtonLink variant="plain" href="/products" className="text-ink">
+            <ButtonLink variant="inline" href="/products" className="underline-offset-[3px]">
               półki z produktami
             </ButtonLink>
             .

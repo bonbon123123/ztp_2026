@@ -133,7 +133,7 @@ function Counter({ label, value, tone }: { label: string; value: number; tone: k
 function LastOrder({ order }: { order: OrderSummary }) {
   const cancelled = order.status === "CANCELLED";
   return (
-    <SidePanel label="Ostatnie zamówienie" title="Ostatnie zamówienie">
+    <SidePanel title="Ostatnie zamówienie">
       <div className="px-4 py-3">
         <div className="flex items-center justify-between gap-3">
           <span className="font-semibold">{order.order_number}</span>

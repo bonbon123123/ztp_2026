@@ -26,7 +26,7 @@ export function DataTable({ columns, children }: { columns: Column[]; children: 
       <thead>
         <tr className="border-b-[1.5px] border-ink text-left text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-soft">
           {columns.map((c, i) => (
-            <th key={i} className={`px-4 py-2.5 font-semibold ${ALIGN[c.align ?? "left"]}`}>
+            <th key={i} scope="col" className={`px-4 py-2.5 font-semibold ${ALIGN[c.align ?? "left"]}`}>
               {c.srOnly ? <span className="sr-only">{c.label}</span> : c.label}
             </th>
           ))}

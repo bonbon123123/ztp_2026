@@ -106,7 +106,7 @@ function LoginForm() {
       </form>
       <p className="mt-5 text-ink-soft">
         Nie masz konta?{" "}
-        <ButtonLink variant="plain" href="/register" className="text-ink">
+        <ButtonLink variant="inline" href="/register" className="underline-offset-[3px]">
           Zarejestruj się
         </ButtonLink>
       </p>

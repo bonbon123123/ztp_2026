@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { PriceTag } from "./PriceTag";
 
 // Elementy wspólne dla widoków: tytuł strony, panel boczny z paskiem tytułu, liczby w panelu,
@@ -12,11 +12,20 @@ export function PageTitle({ id, className = "", children }: { id?: string; class
   );
 }
 
-/** Panel obok treści (koszyk, podsumowanie, ostatnie zamówienie): biały, z ramką i paskiem tytułu. */
-export function SidePanel({ label, title, children }: { label: string; title: string; children: ReactNode }) {
+/**
+ * Panel obok treści (koszyk, podsumowanie, ostatnie zamówienie): biały, z ramką i paskiem tytułu.
+ * Nazwą regionu jest tytuł (aria-labelledby). `label` tylko wtedy, gdy nazwa ma być dokładniejsza niż
+ * tytuł (np. „Podsumowanie koszyka” przy tytule „Podsumowanie”).
+ */
+export function SidePanel({ label, title, children }: { label?: string; title: string; children: ReactNode }) {
+  const titleId = useId();
   return (
-    <aside aria-label={label} className="sticky top-6 self-start border-[1.5px] border-ink bg-white">
-      <h2 className="border-b-[1.5px] border-ink px-4 py-2.5 font-display text-2xl font-bold uppercase tracking-[0.03em]">
+    <aside
+      aria-label={label}
+      aria-labelledby={label ? undefined : titleId}
+      className="sticky top-6 self-start border-[1.5px] border-ink bg-white"
+    >
+      <h2 id={titleId} className="border-b-[1.5px] border-ink px-4 py-2.5 font-display text-2xl font-bold uppercase tracking-[0.03em]">
         {title}
       </h2>
       {children}

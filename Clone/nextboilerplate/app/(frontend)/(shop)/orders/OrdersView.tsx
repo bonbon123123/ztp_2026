@@ -41,7 +41,7 @@ export default function OrdersView() {
       ) : orders.length === 0 ? (
         <EmptyState title="Nie masz jeszcze zamówień">
           Dodaj produkty z{" "}
-          <ButtonLink variant="plain" href="/products" className="text-ink">
+          <ButtonLink variant="inline" href="/products">
             półki
           </ButtonLink>{" "}
           i złóż zamówienie w koszyku.
