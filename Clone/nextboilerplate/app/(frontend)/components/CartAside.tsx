@@ -1,18 +1,15 @@
 "use client";
-import Link from "next/link";
-import { PriceTag } from "./PriceTag";
 import { formatPrice } from "../lib/money";
 import { EmptyState, ErrorState, LoadingState } from "./States";
 import { CheckoutButton } from "./CheckoutButton";
+import { ButtonLink } from "./Button";
+import { SidePanel, SumTag } from "./Panel";
 import type { Cart } from "../lib/types";
 
 /** Podgląd koszyka obok półki: pozycje, suma jako cenówka, złożenie zamówienia i przejście do koszyka. */
 export function CartAside({ cart, error, onRetry }: { cart: Cart | null; error: string | null; onRetry: () => void }) {
   return (
-    <aside aria-label="Koszyk" className="sticky top-6 self-start border-[1.5px] border-ink bg-white">
-      <h2 className="border-b-[1.5px] border-ink px-4 py-2.5 font-display text-2xl font-bold uppercase tracking-[0.03em]">
-        Koszyk
-      </h2>
+    <SidePanel label="Koszyk" title="Koszyk">
       {error && (
         <div className="p-4">
           <ErrorState message={`Nie udało się wczytać koszyka. ${error}`} onRetry={onRetry} />
@@ -34,21 +31,13 @@ export function CartAside({ cart, error, onRetry }: { cart: Cart | null; error: 
           ))}
         </ul>
       )}
-      {cart && cart.items.length > 0 && (
-        <div className="m-4 flex items-end justify-between bg-tag px-4 pb-3 pt-2.5">
-          <span className="text-[13px] font-semibold uppercase tracking-[0.08em]">Suma</span>
-          <PriceTag value={cart.total_amount} size="md" />
-        </div>
-      )}
+      {cart && cart.items.length > 0 && <SumTag value={cart.total_amount} size="md" className="m-4" />}
       <div className="px-4 pb-4 pt-1">
         <CheckoutButton />
-        <Link
-          href="/cart"
-          className="mt-2 block border-[1.5px] border-ink py-2.5 text-center font-semibold hover:bg-rail"
-        >
+        <ButtonLink variant="secondary" block href="/cart" className="mt-2">
           Edytuj koszyk
-        </Link>
+        </ButtonLink>
       </div>
-    </aside>
+    </SidePanel>
   );
 }

@@ -7,6 +7,8 @@ import { useShop } from "../../components/ShopProvider";
 import { ProductTag } from "../../components/ProductTag";
 import { CartAside } from "../../components/CartAside";
 import { EmptyState, ErrorState, LoadingState } from "../../components/States";
+import { Button } from "../../components/Button";
+import { PageTitle, ShelfRail } from "../../components/Panel";
 
 const PER_SHELF = 4;
 const ALL = "";
@@ -116,9 +118,7 @@ export default function ProductsView() {
     <div className="grid grid-cols-[minmax(0,1fr)_360px] gap-8">
       <section aria-labelledby="products-title">
         <div className="mb-2.5 flex items-baseline justify-between">
-          <h1 id="products-title" className="font-display text-[34px] font-bold uppercase tracking-[0.02em]">
-            Produkty
-          </h1>
+          <PageTitle id="products-title">Produkty</PageTitle>
           {products && (
             <div className="flex items-baseline gap-4 text-[14px]">
               <p className="text-ink-soft" aria-live="polite">
@@ -127,13 +127,9 @@ export default function ProductsView() {
                   : `${filtered.length} z ${products.length} produktów`}
               </p>
               {filtersActive && (
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="font-semibold underline underline-offset-[3px] hover:no-underline"
-                >
+                <Button variant="plain" onClick={clearFilters}>
                   Wyczyść filtry
-                </button>
+                </Button>
               )}
             </div>
           )}
@@ -212,9 +208,9 @@ export default function ProductsView() {
         ) : filtered.length === 0 ? (
           <EmptyState title="Nic nie pasuje do filtrów">
             Zmień kryteria albo{" "}
-            <button type="button" onClick={clearFilters} className="font-semibold text-ink underline underline-offset-[3px]">
+            <Button variant="plain" onClick={clearFilters} className="text-ink">
               wyczyść filtry
-            </button>
+            </Button>
             .
           </EmptyState>
         ) : (
@@ -236,10 +232,7 @@ export default function ProductsView() {
                     />
                   ))}
                 </div>
-                <div
-                  aria-hidden="true"
-                  className="-mx-2 mb-6 h-3.5 border-b-[3px] border-t-2 border-b-rail-dark border-t-rail-edge bg-rail"
-                />
+                <ShelfRail className="mb-6" />
               </div>
             ))}
           </div>

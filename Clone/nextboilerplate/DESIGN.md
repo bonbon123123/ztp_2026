@@ -77,8 +77,8 @@ components:
     backgroundColor: "{colors.ink-hover}"
     textColor: "{colors.tag}"
   button-primary-disabled:
-    backgroundColor: "{colors.off}"
-    textColor: "{colors.mute}"
+    backgroundColor: "{colors.disabled}"
+    textColor: "{colors.ink-soft}"
   button-tag:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.tag}"
@@ -201,8 +201,8 @@ Paleta sklepowej półki: żółty papier, czarny druk, szara szyna, jedna czerw
 - **Biały panel** (paper): tło widoków sklepu, paneli bocznych, tabel, pól, formularzy.
 - **Szyna półki** (rail): tło stron logowania/rejestracji, szyna pod cenówkami, pusty stan, hover przycisków drugorzędnych i wierszy tabel (60%).
 - **Krawędzie szyny** (rail-edge, rail-dark): górna (2px) i dolna (3px) krawędź szyny; obwódka cenówki „brak”; scrollbar.
-- **Wyblakły papier** (off): cenówka produktu bez towaru, suma anulowanego zamówienia, nieaktywny „Złóż zamówienie”.
-- **Wyłączone** (disabled): tło nieaktywnego przycisku na cenówce.
+- **Wyblakły papier** (off): cenówka produktu bez towaru, suma anulowanego zamówienia.
+- **Wyłączone** (disabled): tło każdego trwale nieaktywnego przycisku głównego (brak towaru, pusty koszyk).
 - **Wyciszony** (mute) i **podpowiedź** (placeholder): tekst wyłączonych przycisków i placeholdery pól.
 - **Linia** (line): 1px separatory wierszy tabel i listy koszyka.
 - **Jasny druk na ciemnym** (on-dark-soft): nieaktywne linki i e-mail w nawigacji.
@@ -260,10 +260,18 @@ Wszystko jest prostokątne (promień 0): cenówki, przyciski, pola, panele, stat
 - **Shape:** prostokąt bez zaokrągleń (0px).
 - **Primary:** czarne tło, żółty napis w kroju action, wersaliki. Pełna szerokość w panelu (Złóż zamówienie, Zakończ zamówienie, 12px w pionie) i w formularzu (48px wysokości). Na cenówce kompaktowy wariant 34px, napis 15px.
 - **Hover / Focus:** tło ink-hover; fokus to obrys 2px w kolorze druku z odsunięciem 2px (na ciemnym pasku obrys żółty).
-- **Disabled / Busy:** prawdziwe `disabled` dla stanów trwałych (pusty koszyk: tło off, tekst mute; brak towaru: tło disabled, tekst ink-soft); `aria-disabled` z kursorem oczekiwania dla trwającej operacji, tak by fokus nie uciekał.
+- **Disabled / Busy:** prawdziwe `disabled` dla stanów trwałych (brak towaru, pusty koszyk): tło disabled, tekst ink-soft, kursor not-allowed. Trwająca operacja to `busy`: `aria-disabled`, krycie 60%, kursor oczekiwania, bez efektu hover; fokus zostaje na przycisku. Tak samo we wszystkich wariantach.
 - **Secondary:** białe tło, ramka 1,5px druku, tekst body 600, hover tło szyny (Edytuj koszyk, Wróć do produktów, Szczegóły zamówienia).
 - **Danger:** białe tło, ramka i tekst czerwone, hover pełna czerwień z białym napisem (Anuluj zamówienie).
 - **Text link:** podkreślenie z odsunięciem 3px, hover zdejmuje podkreślenie (Wyczyść filtry, Spróbuj ponownie, numer zamówienia).
+
+### Wspólne komponenty (kod)
+Wygląd żyje w jednym miejscu, widoki tylko je składają. Efekty specyficzne dla miejsca dokłada się przez `className` (marginesy, szerokość) albo propsy.
+- `components/Button.tsx`: `Button` (akcja) i `ButtonLink` (nawigacja) z propsami `variant` (`primary`, `secondary`, `danger`, `plain`, `stepper`), `size` (`sm` 34px na cenówce, `md`, `lg`, `none`), `block` (pełna szerokość), `busy` (tylko `Button`) i `className`. `SubmitButton` w `FormBits.tsx` to `Button` 48px.
+- `components/Panel.tsx`: `PageTitle` (tytuł widoku 34px), `SidePanel` (panel 360px z paskiem tytułu), `PanelFacts` (Pozycje / Liczba sztuk), `SumTag` (suma jako cenówka, `struck` dla anulowanych), `ShelfRail` (listwa półki).
+- `components/DataTable.tsx`: `DataTable` (ramka, stałe szerokości kolumn, nagłówek drobnym drukiem), `Tr`, `Td`.
+- `components/OrdersTable.tsx`: lista zamówień, ta sama na /orders i na dashboardzie.
+- Dalej: `PriceTag`, `ProductTag`, `StatusBadge`, `CartAside`, `CheckoutButton`, `Navbar`, `Field`/`FormPanel`, `LoadingState`/`ErrorState`/`EmptyState`.
 
 ### Chips (statusy)
 - **Style:** prostokątna naklejka, ramka 1,5px, label 12px wersaliki.

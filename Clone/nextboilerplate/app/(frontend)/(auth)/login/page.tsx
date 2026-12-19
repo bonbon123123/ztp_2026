@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { ButtonLink } from "../../components/Button";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { flushSync } from "react-dom";
@@ -43,6 +43,7 @@ function LoginForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return; // trwa wysyłanie: Enter w polu nie wysyła drugi raz
     setError(null);
     // Walidacja przed wysłaniem: przy błędach żadne żądanie nie idzie do API.
     const errors = validateLogin({ email, password });
@@ -105,9 +106,9 @@ function LoginForm() {
       </form>
       <p className="mt-5 text-ink-soft">
         Nie masz konta?{" "}
-        <Link href="/register" className="font-semibold text-ink underline underline-offset-[3px]">
+        <ButtonLink variant="plain" href="/register" className="text-ink">
           Zarejestruj się
-        </Link>
+        </ButtonLink>
       </p>
     </FormPanel>
   );

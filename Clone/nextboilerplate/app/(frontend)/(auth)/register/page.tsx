@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { ButtonLink } from "../../components/Button";
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -39,6 +39,7 @@ export default function RegisterPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return; // trwa wysyłanie: Enter w polu nie wysyła drugi raz
     setError(null);
     // Walidacja przed wysłaniem: przy błędach żadne żądanie nie idzie do API.
     const errors = validateRegister(form);
@@ -94,9 +95,9 @@ export default function RegisterPage() {
       </form>
       <p className="mt-5 text-ink-soft">
         Masz już konto?{" "}
-        <Link href="/login" className="font-semibold text-ink underline underline-offset-[3px]">
+        <ButtonLink variant="plain" href="/login" className="text-ink">
           Zaloguj się
-        </Link>
+        </ButtonLink>
       </p>
     </FormPanel>
   );

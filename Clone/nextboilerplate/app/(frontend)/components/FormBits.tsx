@@ -1,4 +1,5 @@
 // Pola formularzy logowania i rejestracji w jednym stylu.
+import { Button } from "./Button";
 
 export function Field({
   id,
@@ -35,15 +36,12 @@ export function Field({
   );
 }
 
+/** Główny przycisk formularza: w trakcie wysyłania zostaje w fokusie (busy), a ponowny submit nic nie robi. */
 export function SubmitButton({ busy, children, busyLabel }: { busy: boolean; children: React.ReactNode; busyLabel: string }) {
   return (
-    <button
-      type="submit"
-      disabled={busy}
-      className="mt-2 h-12 w-full bg-ink font-display text-lg font-bold uppercase tracking-[0.06em] text-tag transition-colors hover:bg-ink-hover disabled:cursor-wait disabled:opacity-70"
-    >
+    <Button type="submit" busy={busy} block size="none" className="mt-2 h-12 text-lg">
       {busy ? busyLabel : children}
-    </button>
+    </Button>
   );
 }
 

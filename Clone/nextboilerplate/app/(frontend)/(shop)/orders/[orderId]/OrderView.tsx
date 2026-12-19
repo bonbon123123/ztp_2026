@@ -7,9 +7,11 @@ import { formatPrice } from "../../../lib/money";
 import { formatDate, formatPieces } from "../../../lib/orders";
 import type { Order } from "../../../lib/types";
 import { useShop } from "../../../components/ShopProvider";
-import { PriceTag } from "../../../components/PriceTag";
 import { StatusBadge } from "../../../components/StatusBadge";
 import { ErrorState, LoadingState } from "../../../components/States";
+import { Button, ButtonLink } from "../../../components/Button";
+import { PageTitle, PanelFacts, SidePanel, SumTag } from "../../../components/Panel";
+import { DataTable, Td, Tr } from "../../../components/DataTable";
 
 type Action = "complete" | "cancel";
 type Notice = { kind: "ok" | "error"; text: string };
@@ -123,16 +125,16 @@ export default function OrderView() {
   }
 
   const backLink = (
-    <Link href="/orders" className="font-semibold underline underline-offset-[3px] hover:no-underline">
+    <ButtonLink variant="plain" href="/orders">
       Wszystkie zamówienia
-    </Link>
+    </ButtonLink>
   );
 
   if (!validId || (loadError && !order)) {
     const missing = !validId || loadError?.status === 404 || loadError?.status === 400;
     return (
       <section>
-        <h1 className="mb-4 font-display text-[34px] font-bold uppercase tracking-[0.02em]">Zamówienie</h1>
+        <PageTitle className="mb-4">Zamówienie</PageTitle>
         {missing ? (
           <ErrorState message="Nie ma takiego zamówienia na Twoim koncie. Sprawdź numer na liście zamówień." />
         ) : (
@@ -156,9 +158,7 @@ export default function OrderView() {
           </Link>
         </p>
         <div className="mb-1 flex items-center gap-4">
-          <h1 id="order-title" className="font-display text-[34px] font-bold uppercase tracking-[0.02em]">
-            {order.order_number}
-          </h1>
+          <PageTitle id="order-title">{order.order_number}</PageTitle>
           <StatusBadge status={order.status} />
         </div>
         <p className="mb-5 text-ink-soft">
@@ -186,76 +186,45 @@ export default function OrderView() {
           )}
         </div>
 
-        <table className="w-full table-fixed border-collapse border-[1.5px] border-ink bg-white">
-          <colgroup>
-            <col className="w-[44%]" />
-            <col className="w-[18%]" />
-            <col className="w-[18%]" />
-            <col className="w-[20%]" />
-          </colgroup>
-          <thead>
-            <tr className="border-b-[1.5px] border-ink text-left text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-soft">
-              <th className="px-4 py-2.5 font-semibold">Produkt</th>
-              <th className="px-4 py-2.5 text-right font-semibold">Cena za szt.</th>
-              <th className="px-4 py-2.5 text-center font-semibold">Ilość</th>
-              <th className="px-4 py-2.5 text-right font-semibold">Wartość</th>
-            </tr>
-          </thead>
-          <tbody>
-            {order.items.map((i) => (
-              <tr key={i.id} className="border-b border-line last:border-b-0">
-                <td className="px-4 py-3 font-semibold">{i.product_name}</td>
-                <td className="px-4 py-3 text-right">{formatPrice(i.unit_price)}</td>
-                <td className="px-4 py-3 text-center">{formatPieces(i.quantity)}</td>
-                <td className="px-4 py-3 text-right font-semibold">{formatPrice(i.line_total)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <DataTable
+          columns={[
+            { label: "Produkt", width: "w-[44%]" },
+            { label: "Cena za szt.", width: "w-[18%]", align: "right" },
+            { label: "Ilość", width: "w-[18%]", align: "center" },
+            { label: "Wartość", width: "w-[20%]", align: "right" },
+          ]}
+        >
+          {order.items.map((i) => (
+            <Tr key={i.id}>
+              <Td className="font-semibold">{i.product_name}</Td>
+              <Td align="right">{formatPrice(i.unit_price)}</Td>
+              <Td align="center">{formatPieces(i.quantity)}</Td>
+              <Td align="right" className="font-semibold">
+                {formatPrice(i.line_total)}
+              </Td>
+            </Tr>
+          ))}
+        </DataTable>
         <p className="mt-2 text-[13px] text-ink-soft">Ceny z chwili złożenia zamówienia.</p>
       </section>
 
-      <aside aria-label="Podsumowanie zamówienia" className="sticky top-6 self-start border-[1.5px] border-ink bg-white">
-        <h2 className="border-b-[1.5px] border-ink px-4 py-2.5 font-display text-2xl font-bold uppercase tracking-[0.03em]">
-          Podsumowanie
-        </h2>
-        <dl className="px-4 py-3">
-          <div className="flex justify-between py-1">
-            <dt className="text-ink-soft">Pozycje</dt>
-            <dd className="font-semibold">{order.items.length}</dd>
-          </div>
-          <div className="flex justify-between py-1">
-            <dt className="text-ink-soft">Liczba sztuk</dt>
-            <dd className="font-semibold">{order.items_count}</dd>
-          </div>
-        </dl>
-        <div
-          className={`mx-4 mb-4 flex items-end justify-between px-4 pb-3 pt-2.5 ${
-            order.status === "CANCELLED" ? "bg-off text-ink-soft" : "bg-tag"
-          }`}
-        >
-          <span className="text-[13px] font-semibold uppercase tracking-[0.08em]">Suma</span>
-          <PriceTag value={order.total_amount} size="lg" struck={order.status === "CANCELLED"} />
-        </div>
+      <SidePanel label="Podsumowanie zamówienia" title="Podsumowanie">
+        <PanelFacts
+          items={[
+            ["Pozycje", order.items.length],
+            ["Liczba sztuk", order.items_count],
+          ]}
+        />
+        <SumTag value={order.total_amount} struck={order.status === "CANCELLED"} className="mx-4 mb-4" />
         <div className="px-4 pb-4">
           {pending ? (
             <>
-              <button
-                type="button"
-                onClick={complete}
-                aria-disabled={running !== null || undefined}
-                className="block w-full bg-ink py-3 text-center font-display text-lg font-bold uppercase tracking-[0.06em] text-tag hover:bg-ink-hover aria-disabled:cursor-wait aria-disabled:bg-ink-soft aria-disabled:text-off"
-              >
+              <Button block onClick={complete} busy={running !== null}>
                 {running === "complete" ? "Kończenie…" : "Zakończ zamówienie"}
-              </button>
-              <button
-                type="button"
-                onClick={cancel}
-                aria-disabled={running !== null || undefined}
-                className="mt-2 block w-full border-[1.5px] border-alert py-2.5 text-center font-semibold text-alert hover:bg-alert hover:text-white aria-disabled:cursor-wait aria-disabled:opacity-50 aria-disabled:hover:bg-white aria-disabled:hover:text-alert"
-              >
+              </Button>
+              <Button variant="danger" block onClick={cancel} busy={running !== null} className="mt-2">
                 {running === "cancel" ? "Anulowanie…" : "Anuluj zamówienie"}
-              </button>
+              </Button>
             </>
           ) : (
             <p className="text-[14px] text-ink-soft">
@@ -265,7 +234,7 @@ export default function OrderView() {
             </p>
           )}
         </div>
-      </aside>
+      </SidePanel>
     </div>
   );
 }

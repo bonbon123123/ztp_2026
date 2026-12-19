@@ -5,6 +5,7 @@ import { apiPost, errorText } from "../lib/apiClient";
 import type { Order } from "../lib/types";
 import { useShop } from "./ShopProvider";
 import { ErrorState } from "./States";
+import { Button } from "./Button";
 
 /**
  * "Złóż zamówienie": POST /cart/checkout (jedna transakcja po stronie serwera: zamówienie, zdjęcie
@@ -50,15 +51,9 @@ export function CheckoutButton() {
           <ErrorState message={error} />
         </div>
       )}
-      <button
-        type="button"
-        onClick={placeOrder}
-        disabled={empty}
-        aria-disabled={locked || undefined}
-        className="block w-full bg-ink py-3 text-center font-display text-lg font-bold uppercase tracking-[0.06em] text-tag hover:bg-ink-hover disabled:cursor-not-allowed disabled:bg-off disabled:text-mute aria-disabled:cursor-wait"
-      >
+      <Button block onClick={placeOrder} disabled={empty} busy={locked}>
         {placing ? "Składanie zamówienia…" : "Złóż zamówienie"}
-      </button>
+      </Button>
     </>
   );
 }

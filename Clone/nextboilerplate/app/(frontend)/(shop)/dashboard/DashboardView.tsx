@@ -1,14 +1,14 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { apiGet, errorText } from "../../lib/apiClient";
-import { formatPrice } from "../../lib/money";
 import { formatDate, formatPieces } from "../../lib/orders";
 import type { DashboardSummary, OrderSummary } from "../../lib/types";
 import { useShop } from "../../components/ShopProvider";
-import { PriceTag } from "../../components/PriceTag";
 import { StatusBadge } from "../../components/StatusBadge";
 import { EmptyState, ErrorState, LoadingState } from "../../components/States";
+import { ButtonLink } from "../../components/Button";
+import { PageTitle, ShelfRail, SidePanel, SumTag } from "../../components/Panel";
+import { OrdersTable } from "../../components/OrdersTable";
 
 // Dashboard: jedno żądanie GET /orders/dashboard/summary (liczniki, ostatnie zamówienie, 5 ostatnich).
 export default function DashboardView() {
@@ -33,7 +33,7 @@ export default function DashboardView() {
 
   const heading = (
     <header className="mb-5">
-      <h1 className="font-display text-[34px] font-bold uppercase tracking-[0.02em]">Dashboard</h1>
+      <PageTitle>Dashboard</PageTitle>
       <p className="text-lg">Dzień dobry, {user.first_name}.</p>
     </header>
   );
@@ -64,7 +64,7 @@ export default function DashboardView() {
         <Counter label="Zrealizowane" value={summary.completed_orders} tone="completed" />
         <Counter label="Anulowane" value={summary.cancelled_orders} tone="cancelled" />
       </dl>
-      <div aria-hidden="true" className="-mx-2 h-3.5 border-b-[3px] border-t-2 border-b-rail-dark border-t-rail-edge bg-rail" />
+      <ShelfRail />
     </div>
   );
 
@@ -74,12 +74,9 @@ export default function DashboardView() {
         {heading}
         <EmptyState title="Nie masz jeszcze zamówień">
           <p>Wybierz produkty z półki, a zamówienia pojawią się tutaj.</p>
-          <Link
-            href="/products"
-            className="mt-4 inline-block bg-ink px-5 py-3 font-display text-lg font-bold uppercase tracking-[0.06em] text-tag hover:bg-ink-hover"
-          >
+          <ButtonLink href="/products" className="mt-4 inline-block px-5">
             Przejdź do produktów
-          </Link>
+          </ButtonLink>
         </EmptyState>
       </section>
     );
@@ -98,12 +95,12 @@ export default function DashboardView() {
             <h2 id="recent-title" className="font-display text-2xl font-bold uppercase tracking-[0.03em]">
               Wcześniejsze zamówienia
             </h2>
-            <Link href="/orders" className="font-semibold underline underline-offset-[3px] hover:no-underline">
+            <ButtonLink variant="plain" href="/orders">
               Wszystkie zamówienia
-            </Link>
+            </ButtonLink>
           </div>
           {earlier.length > 0 ? (
-            <RecentOrders orders={earlier} />
+            <OrdersTable orders={earlier} />
           ) : (
             <EmptyState title="Brak wcześniejszych zamówień" compact>
               Na razie masz tylko zamówienie z panelu obok.
@@ -133,54 +130,10 @@ function Counter({ label, value, tone }: { label: string; value: number; tone: k
   );
 }
 
-function RecentOrders({ orders }: { orders: OrderSummary[] }) {
-  return (
-    <table className="w-full table-fixed border-collapse border-[1.5px] border-ink bg-white">
-      <colgroup>
-        <col className="w-[28%]" />
-        <col className="w-[22%]" />
-        <col className="w-[22%]" />
-        <col className="w-[14%]" />
-        <col className="w-[14%]" />
-      </colgroup>
-      <thead>
-        <tr className="border-b-[1.5px] border-ink text-left text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-soft">
-          <th className="px-4 py-2.5 font-semibold">Numer</th>
-          <th className="px-4 py-2.5 font-semibold">Złożone</th>
-          <th className="px-4 py-2.5 font-semibold">Status</th>
-          <th className="px-4 py-2.5 text-right font-semibold">Produkty</th>
-          <th className="px-4 py-2.5 text-right font-semibold">Suma</th>
-        </tr>
-      </thead>
-      <tbody>
-        {orders.map((o) => (
-          <tr key={o.id} className="border-b border-line last:border-b-0 hover:bg-rail/60">
-            <td className="px-4 py-3">
-              <Link href={`/orders/${o.id}`} className="font-semibold underline underline-offset-[3px] hover:no-underline">
-                <span className="sr-only">Zamówienie </span>
-                {o.order_number}
-              </Link>
-            </td>
-            <td className="px-4 py-3 text-ink-soft">{formatDate(o.created_at)}</td>
-            <td className="px-4 py-3">
-              <StatusBadge status={o.status} />
-            </td>
-            <td className="px-4 py-3 text-right">{formatPieces(o.items_count)}</td>
-            <td className="px-4 py-3 text-right font-semibold">{formatPrice(o.total_amount)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
 function LastOrder({ order }: { order: OrderSummary }) {
   const cancelled = order.status === "CANCELLED";
   return (
-    <aside aria-label="Ostatnie zamówienie" className="sticky top-6 self-start border-[1.5px] border-ink bg-white">
-      <h2 className="border-b-[1.5px] border-ink px-4 py-2.5 font-display text-2xl font-bold uppercase tracking-[0.03em]">
-        Ostatnie zamówienie
-      </h2>
+    <SidePanel label="Ostatnie zamówienie" title="Ostatnie zamówienie">
       <div className="px-4 py-3">
         <div className="flex items-center justify-between gap-3">
           <span className="font-semibold">{order.order_number}</span>
@@ -190,20 +143,12 @@ function LastOrder({ order }: { order: OrderSummary }) {
           {formatDate(order.created_at)} · {formatPieces(order.items_count)}
         </p>
       </div>
-      <div
-        className={`mx-4 mb-4 flex items-end justify-between px-4 pb-3 pt-2.5 ${cancelled ? "bg-off text-ink-soft" : "bg-tag"}`}
-      >
-        <span className="text-[13px] font-semibold uppercase tracking-[0.08em]">Suma</span>
-        <PriceTag value={order.total_amount} size="lg" struck={cancelled} />
-      </div>
+      <SumTag value={order.total_amount} struck={cancelled} className="mx-4 mb-4" />
       <div className="px-4 pb-4">
-        <Link
-          href={`/orders/${order.id}`}
-          className="block border-[1.5px] border-ink py-2.5 text-center font-semibold hover:bg-rail"
-        >
+        <ButtonLink variant="secondary" block href={`/orders/${order.id}`}>
           Szczegóły zamówienia
-        </Link>
+        </ButtonLink>
       </div>
-    </aside>
+    </SidePanel>
   );
 }

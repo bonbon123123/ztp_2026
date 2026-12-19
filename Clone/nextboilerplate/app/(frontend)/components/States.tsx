@@ -2,6 +2,7 @@
 // Każdy widok sklepu pokazuje je tylko przez te trzy komponenty.
 // `compact` to wariant do wąskiego panelu bocznego koszyka. Pełny EmptyState to pusta półka:
 // ta sama szyna co pod cenówkami na /products.
+import { Button } from "./Button";
 
 export function LoadingState({ message = "Ładowanie danych…", compact = false }: { message?: string; compact?: boolean }) {
   return (
@@ -20,13 +21,9 @@ export function ErrorState({ message = "Wystąpił błąd.", onRetry }: { messag
         {message}
       </p>
       {onRetry && (
-        <button
-          type="button"
-          onClick={onRetry}
-          className="shrink-0 font-semibold underline underline-offset-[3px] hover:no-underline"
-        >
+        <Button variant="plain" onClick={onRetry} className="shrink-0">
           Spróbuj ponownie
-        </button>
+        </Button>
       )}
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { PriceTag } from "./PriceTag";
+import { Button } from "./Button";
 import type { Product } from "../lib/types";
 
 const LOW_STOCK = 3;
@@ -110,12 +111,7 @@ export function ProductTag({ product, inCart, busy, locked, cartUnavailable, mes
               />
             </>
           )}
-          <button
-            type="submit"
-            disabled={blocked}
-            aria-disabled={waiting || undefined}
-            className="h-[34px] min-w-0 flex-1 whitespace-nowrap bg-ink px-2 font-display text-[15px] font-bold uppercase tracking-[0.06em] text-tag transition-colors hover:bg-ink-hover disabled:cursor-not-allowed disabled:bg-disabled disabled:text-ink-soft aria-disabled:cursor-wait aria-disabled:opacity-70"
-          >
+          <Button type="submit" size="sm" disabled={blocked} busy={waiting} className="min-w-0 flex-1 whitespace-nowrap">
             {outOfStock
               ? "Niedostępny"
               : cartUnavailable
@@ -125,7 +121,7 @@ export function ProductTag({ product, inCart, busy, locked, cartUnavailable, mes
                   : busy
                     ? "Dodawanie…"
                     : "Do koszyka"}
-          </button>
+          </Button>
         </div>
         {error && (
           <p id={errorId} role="alert" className="mt-1.5 bg-alert px-1.5 py-0.5 text-[12px] font-semibold leading-snug text-white">
